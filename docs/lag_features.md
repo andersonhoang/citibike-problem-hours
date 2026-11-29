@@ -32,6 +32,10 @@ The week 25 to 31 Aug (`station_hour_history.csv`, built by `analysis/03_history
 - **Leakage test:** one station-hour is set to net flow 999,999 and every feature is rebuilt. Nothing for any hour before that hour + 3 changes, in 4 cases (a training hour, an early hour, a history hour, the last hour of the data). The first change appears exactly at H0 + 3, so the test can see a change.
 - **Hand check:** three rows (a normal hour, Labor Day 05:00 whose 7-day lag comes from the history file, Columbus Day 09:00) are recomputed in plain Python from the two CSV files. All 16 features match each time.
 
+## Rule for the models: inputs are the `f_` columns only
+
+`features.parquet` also holds `net_flow` and `problem_hour` for the SAME hour as the row. They are the answer, not inputs. A model that reads them would be told the outcome it is asked to predict. Select the inputs with `feature_columns(df)` from `src/features.py` (every column starting `f_`) and nothing else. The other columns are `station_id`, `hour_start` (the calendar hour; pass it as `hour_col` to the budget metrics), and `split` (fit on `train`, validate on `validation`, never load `test` before the plan freeze).
+
 ## Problem-hour share by split (threshold 15)
 
 Training 5.15%, validation 3.91%, test 4.29%. The threshold comes from the training weeks only.
