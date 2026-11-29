@@ -68,12 +68,35 @@ def main() -> None:
     zero_5pct_ap = pr_auc(y_5pct, np.zeros_like(y_5pct))
     assert abs(zero_5pct_ap - y_5pct.mean()) < 1e-12, (zero_5pct_ap, y_5pct.mean())
 
+    # 6. Guard against grouping by hour of day instead of the calendar hour.
+    #    Two days share hour 8; each calendar hour has 2 stations and the budget is k = 1 per calendar hour.
+    #    Day 1 08:00 top 1 = 0.9 (hit) ; day 2 08:00 top 1 = 0.8 (miss, the real problem station scored 0.1).
+    #    Precision@1 = 1 / 2 = 0.50 ; Recall@1 = 1 / 2 = 0.50 (two problem hours in total).
+    #    Grouping by hour of day would pool all 4 rows, take only 0.9 (hit) and report 1.00: wrong.
+    two_days = pd.DataFrame({
+        "hour_start": pd.to_datetime(["2025-10-06 08:00"] * 2 + ["2025-10-07 08:00"] * 2),
+        "hour":       [8, 8, 8, 8],
+        "y_true":     [1, 0, 0, 1],
+        "y_prob":     [0.9, 0.2, 0.8, 0.1],
+    })
+    pg = precision_at_budget(two_days, k=1, hour_col="hour_start")
+    rg = recall_at_budget(two_days, k=1, hour_col="hour_start")
+    assert abs(pg - 0.50) < 1e-12 and abs(rg - 0.50) < 1e-12, (pg, rg)
+    for call in (precision_at_budget, recall_at_budget):
+        try:
+            call(two_days, k=1)                      # default "hour" while hour_start exists: must refuse
+        except ValueError as err:
+            assert "hour_start" in str(err)
+        else:
+            raise AssertionError(f"{call.__name__} accepted the hour of day instead of the calendar hour")
+
     print("All metric tests PASSED:")
     print(f"  10-row toy PR-AUC        = {got_ap:.6f} (hand: 41/48 = {expected_ap:.6f})")
     print(f"  10-row toy Brier         = {got_brier:.6f} (hand: 0.145000)")
     print(f"  10-row toy P@2 / R@2     = {p2:.2f} / {r2:.2f} (hand: 0.75 / 0.75)")
     print(f"  10-row toy P@1 / R@1     = {p1:.2f} / {r1:.2f} (hand: 1.00 / 0.50)")
     print(f"  Always-zero PR-AUC (5%)  = {zero_5pct_ap:.4f} (positive rate: {y_5pct.mean():.4f})")
+    print(f"  Calendar-hour guard      = P@1 / R@1 {pg:.2f} / {rg:.2f}; the hour of day is refused with a clear message")
 
 
 if __name__ == "__main__":
