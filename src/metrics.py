@@ -28,7 +28,16 @@ def _top_k_alerts(
     hour_col: str = "hour",
     prob_col: str = "y_prob",
 ) -> pd.DataFrame:
-    """Return the top k rows by predicted risk within each hour (stable sort for deterministic ties)."""
+    """Return the top k rows by predicted risk within each hour (stable sort for deterministic ties).
+
+    "Each hour" means each CALENDAR hour (for example 6 Oct 08:00), so pass the hour_start column.
+    The 0-23 hour of day would pool every day's 08:00 together and make the budget far too small.
+    """
+    if hour_col == "hour" and "hour_start" in df.columns:
+        raise ValueError(
+            "hour_col is the default 'hour' (hour of day, 0-23) but this table also has 'hour_start' "
+            "(the calendar hour). The budget is per calendar hour: pass hour_col='hour_start'."
+        )
     ranked = df.sort_values([hour_col, prob_col], ascending=[True, False], kind="mergesort")
     rank_in_hour = ranked.groupby(hour_col, sort=False).cumcount()
     return ranked[rank_in_hour < k]
