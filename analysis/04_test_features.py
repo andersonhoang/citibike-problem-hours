@@ -41,11 +41,16 @@ def leakage_test(grid: pl.DataFrame, threshold: float) -> None:
         (stations[10], last_hour),                     # the very last hour of the data
     ]
     for station, h0 in cases:
+        # Change arrivals, departures AND net flow of that one hour (the features use all three), consistently.
+        hit = (pl.col("station_id") == station) & (pl.col("hour_start") == h0)
         changed = grid.with_columns(
-            pl.when((pl.col("station_id") == station) & (pl.col("hour_start") == h0))
-            .then(pl.lit(999_999, dtype=pl.Int64)).otherwise(pl.col("net_flow")).alias("net_flow")
-        )
-        assert changed.filter(pl.col("net_flow") == 999_999).height == 1, "the test change was not applied"
+            pl.when(hit).then(pl.lit(999_999, dtype=pl.Int64)).otherwise(pl.col("arrivals")).alias("arrivals"),
+            pl.when(hit).then(pl.lit(500_000, dtype=pl.Int64)).otherwise(pl.col("departures")).alias("departures"),
+        ).with_columns((pl.col("arrivals") - pl.col("departures")).alias("net_flow_new")).with_columns(
+            pl.when(hit).then(pl.col("net_flow_new")).otherwise(pl.col("net_flow")).alias("net_flow")
+        ).drop("net_flow_new")
+        assert changed.filter(pl.col("arrivals") == 999_999).height == 1, "the test change was not applied"
+        assert changed.filter(pl.col("net_flow") == 499_999).height == 1, "net flow was not changed with it"
         rebuilt = build_features(changed, threshold)
         joined = base.select(keys + f_cols).join(rebuilt.select(keys + f_cols), on=keys, suffix="_new")
         different = joined.filter(pl.any_horizontal([pl.col(c).ne_missing(pl.col(c + "_new")) for c in f_cols]))
@@ -82,15 +87,21 @@ def hand_check(threshold: float) -> None:
         want["f_net_lag24"] = values[(station, H - timedelta(hours=24))][2]
         want["f_net_lag168"] = values[(station, H - timedelta(hours=168))][2]
         want["f_problem_lag168"] = 1 if abs(values[(station, H - timedelta(hours=168))][2]) >= threshold else 0
+        absnet = lambda hours_back: abs(values[(station, H - timedelta(hours=hours_back))][2])
+        want["f_absnet_lag24"] = absnet(24)
+        want["f_absnet_lag168"] = absnet(168)
+        want["f_absnet_mean7d"] = sum(absnet(24 * d) for d in range(1, 8)) / 7                       # same hour, last 7 days
+        want["f_activity_6h"] = sum(values[(station, H - timedelta(hours=k))][0] + values[(station, H - timedelta(hours=k))][1]
+                                    for k in range(3, 9))                                            # trips in and out, H-3 ... H-8
         want["f_hour"] = H.hour
         want["f_dow"] = H.isoweekday()
         want["f_weekend"] = 1 if H.isoweekday() >= 6 else 0
         want["f_holiday"] = 1 if H.date().isoformat() in holiday_days else 0
-        wrong = [name for name, value in want.items() if got[name] != value]
+        wrong = [name for name, value in want.items() if abs(got[name] - value) > 1e-9]
         print(f"  row {station} {H}: {len(want) - len(wrong)} of {len(want)} features match" + (f"  MISMATCH: {wrong}" if wrong else ""))
         ok = ok and not wrong
     assert ok, "hand check failed"
-    print("Hand check passed: 3 rows, all 16 features match a plain-Python recomputation.")
+    print(f"Hand check passed: 3 rows, all {len(want)} features match a plain-Python recomputation.")
 
 
 def main():

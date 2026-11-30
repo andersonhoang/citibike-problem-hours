@@ -56,7 +56,7 @@ The CSVs in `data_processed/` are kept byte-for-byte as built (`.gitattributes` 
 | `analysis/03_history.py` | Hourly counts for the same 300 stations, 25 to 31 Aug 2025 (needs the raw trips): the lag history |
 | `data_processed/station_hour_history.csv` | The lag history: 50,400 rows. Only fills the lags of the first study week |
 | `src/features.py` | The lag and calendar features under the H-3 rule (reusable by the models) |
-| `analysis/04_features.py` | Builds `data_processed/features.parquet`: 403,200 rows, 16 features, no row dropped |
+| `analysis/04_features.py` | Builds `data_processed/features.parquet`: 403,200 rows, 20 features, no row dropped |
 | `analysis/04_test_features.py` | Leakage test (change one hour, nothing before that hour + 3 may move) and a hand check of three rows |
 | `docs/lag_features.md` | Why each feature is allowed under the cut-off rule, in plain words |
 
