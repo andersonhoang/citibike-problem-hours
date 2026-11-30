@@ -10,7 +10,9 @@ Every feature column starts with "f_". Lags are computed within each station on 
 (25 Aug to 26 Oct, 63 days x 24 hours), so a lag of k hours is exactly k rows back, never "k rows of whatever
 rows happen to exist". The week 25 to 31 Aug (the lag history) only fills the lags of the first study week.
 """
+import functools
 import json
+import operator
 from datetime import datetime
 
 import polars as pl
@@ -20,6 +22,8 @@ from src.config import (HISTORY, HOLIDAYS, TEST, TRAIN, VALID)
 MIN_LAG = 3                                              # H-3: the newest hour a feature may use
 RECENT_LAGS = (MIN_LAG, MIN_LAG + 1, MIN_LAG + 2)        # 3, 4 and 5 hours back
 DAY_LAG, WEEK_LAG = 24, 168                              # same hour yesterday, same hour last week
+AVG_DAYS = 7                                             # the station's usual swing: average over the last 7 days
+ACTIVITY_HOURS = 6                                       # how busy the station was in the 6 hours before the cut-off
 GRID_DAYS = (TEST[1] - HISTORY[0]).days + 1              # 63 days: 25 Aug to 26 Oct
 HOURS_PER_STATION = GRID_DAYS * 24                       # 1,512
 
@@ -82,6 +86,19 @@ def build_features(grid: pl.DataFrame, threshold: float) -> pl.DataFrame:
         pl.col("net_flow").shift(DAY_LAG).over("station_id").alias(f"f_net_lag{DAY_LAG}"),
         pl.col("net_flow").shift(WEEK_LAG).over("station_id").alias(f"f_net_lag{WEEK_LAG}"),
         pl.col("problem_hour").shift(WEEK_LAG).over("station_id").alias(f"f_problem_lag{WEEK_LAG}"),
+    ]
+    # Station-history features (added 30 Nov 2026): what this station usually does at this hour. A problem hour is a
+    # big swing in EITHER direction, so these use the size of the swing (absolute net flow), not its sign.
+    # Every one looks back at least MIN_LAG hours, and most a day or more, so the H-3 rule holds.
+    absnet = pl.col("net_flow").abs()
+    same_hour_last_week = [absnet.shift(24 * d).over("station_id") for d in range(1, AVG_DAYS + 1)]   # 24, 48, ... 168 h back
+    lagged += [
+        absnet.shift(DAY_LAG).over("station_id").alias(f"f_absnet_lag{DAY_LAG}"),
+        absnet.shift(WEEK_LAG).over("station_id").alias(f"f_absnet_lag{WEEK_LAG}"),
+        (functools.reduce(operator.add, same_hour_last_week) / AVG_DAYS).alias(f"f_absnet_mean{AVG_DAYS}d"),
+        # Trips in and out over the ACTIVITY_HOURS hours H-3 ... H-8: how busy the station has been lately.
+        (pl.col("arrivals") + pl.col("departures")).shift(MIN_LAG).rolling_sum(ACTIVITY_HOURS)
+        .over("station_id").alias(f"f_activity_{ACTIVITY_HOURS}h"),
     ]
     return g.with_columns(lagged).with_columns(
         # The calendar is known in advance, so these are safe at any cut-off.

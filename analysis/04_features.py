@@ -3,7 +3,7 @@ analysis/04_features.py
 Task: "Lag features (2-hour rule) plus leakage test" (Anderson).
 
 Builds data_processed/features.parquet: one row per station-hour of the study period (1 Sep to 26 Oct 2025),
-with the 16 lag and calendar features (columns starting "f_"), the outcome problem_hour, net_flow and the split.
+with the 20 lag, station-history and calendar features (columns starting "f_"), the outcome problem_hour, net_flow and the split.
 The leakage test and the hand check are in analysis/04_test_features.py; run it after this script.
 Run from the repository root:  python analysis/04_features.py   (after 03_history.py)
 """
