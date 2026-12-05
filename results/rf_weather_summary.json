@@ -1,0 +1,179 @@
+{
+  "model": "Random forest (with weather)",
+  "features": [
+    "f_arr_lag3",
+    "f_dep_lag3",
+    "f_net_lag3",
+    "f_arr_lag4",
+    "f_dep_lag4",
+    "f_net_lag4",
+    "f_arr_lag5",
+    "f_dep_lag5",
+    "f_net_lag5",
+    "f_net_lag24",
+    "f_net_lag168",
+    "f_problem_lag168",
+    "f_absnet_lag24",
+    "f_absnet_lag168",
+    "f_absnet_mean7d",
+    "f_activity_6h",
+    "f_hour",
+    "f_dow",
+    "f_weekend",
+    "f_holiday",
+    "f_temp_lag3",
+    "f_precip_lag3",
+    "f_wind_lag3",
+    "f_rain_lag3"
+  ],
+  "selection_split": "fit weeks 1-4 (1-28 Sep) -> score PR-AUC on week 5 (29 Sep-5 Oct)",
+  "chosen_settings": {
+    "n_estimators": 200,
+    "min_samples_leaf": 20,
+    "max_features": "sqrt",
+    "random_state": 42,
+    "final_fit_seconds": 13.9
+  },
+  "leaf_comparison": [
+    {
+      "n_estimators": 200,
+      "min_samples_leaf": 1,
+      "max_features": "sqrt",
+      "week5_pr_auc": 0.555553,
+      "week5_brier": 0.033122,
+      "fit_seconds": 10.8
+    },
+    {
+      "n_estimators": 200,
+      "min_samples_leaf": 20,
+      "max_features": "sqrt",
+      "week5_pr_auc": 0.5703,
+      "week5_brier": 0.032559,
+      "fit_seconds": 10.7
+    },
+    {
+      "n_estimators": 200,
+      "min_samples_leaf": 50,
+      "max_features": "sqrt",
+      "week5_pr_auc": 0.569313,
+      "week5_brier": 0.032699,
+      "fit_seconds": 10.1
+    }
+  ],
+  "feature_importances_note": "Mean decrease in impurity; descriptive/predictive only, NOT causal.",
+  "feature_importances": [
+    {
+      "feature": "f_absnet_mean7d",
+      "importance": 0.229983
+    },
+    {
+      "feature": "f_absnet_lag168",
+      "importance": 0.160561
+    },
+    {
+      "feature": "f_absnet_lag24",
+      "importance": 0.110466
+    },
+    {
+      "feature": "f_problem_lag168",
+      "importance": 0.098473
+    },
+    {
+      "feature": "f_net_lag168",
+      "importance": 0.067661
+    },
+    {
+      "feature": "f_net_lag24",
+      "importance": 0.062593
+    },
+    {
+      "feature": "f_dow",
+      "importance": 0.036279
+    },
+    {
+      "feature": "f_activity_6h",
+      "importance": 0.024631
+    },
+    {
+      "feature": "f_hour",
+      "importance": 0.024477
+    },
+    {
+      "feature": "f_weekend",
+      "importance": 0.023789
+    },
+    {
+      "feature": "f_temp_lag3",
+      "importance": 0.020595
+    },
+    {
+      "feature": "f_wind_lag3",
+      "importance": 0.019394
+    },
+    {
+      "feature": "f_arr_lag3",
+      "importance": 0.015174
+    },
+    {
+      "feature": "f_arr_lag5",
+      "importance": 0.014204
+    },
+    {
+      "feature": "f_arr_lag4",
+      "importance": 0.014025
+    },
+    {
+      "feature": "f_dep_lag3",
+      "importance": 0.013064
+    },
+    {
+      "feature": "f_dep_lag5",
+      "importance": 0.0128
+    },
+    {
+      "feature": "f_net_lag3",
+      "importance": 0.012267
+    },
+    {
+      "feature": "f_dep_lag4",
+      "importance": 0.011741
+    },
+    {
+      "feature": "f_net_lag4",
+      "importance": 0.010289
+    },
+    {
+      "feature": "f_net_lag5",
+      "importance": 0.009404
+    },
+    {
+      "feature": "f_holiday",
+      "importance": 0.005613
+    },
+    {
+      "feature": "f_precip_lag3",
+      "importance": 0.001813
+    },
+    {
+      "feature": "f_rain_lag3",
+      "importance": 0.000705
+    }
+  ],
+  "validation_week6": {
+    "model": "Random forest (with weather)",
+    "split": "validation (week 6)",
+    "threshold_abs_net_flow": 15.0,
+    "pr_auc": 0.494208,
+    "precision_at_budget": 0.203869,
+    "recall_at_budget": 0.347716,
+    "brier": 0.026342,
+    "alert_budget_per_hour": 20,
+    "n_rows": 50400,
+    "n_problem_hours": 1970,
+    "problem_rate": 0.039087,
+    "random_guess_pr_auc": 0.039087,
+    "note": "24 f_* cols (features_weather.parquet); n_estimators=200, min_samples_leaf=20 chosen on weeks 1-4 -> week 5, max_features=sqrt",
+    "script": "analysis/08_random_forest.py",
+    "run_date": "2026-12-05"
+  }
+}

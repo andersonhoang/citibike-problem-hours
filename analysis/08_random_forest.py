@@ -11,7 +11,9 @@ Rules respected:
      src/metrics.py with hour_col="hour_start" (calendar hour) and TIE_SEED=42510, matching analysis/07_baselines.py.
   5. Saves feature importances as descriptive / predictive only (never a causal statement).
 
-Run from the repository root:  python analysis/08_random_forest.py
+Run from the repository root:
+  python analysis/08_random_forest.py             # without weather: data_processed/features.parquet (20 features)
+  python analysis/08_random_forest.py --weather   # with weather: data_processed/features_weather.parquet (20 + 4 weather)
 """
 import json
 import sys
@@ -29,7 +31,10 @@ from src.config import DATA, TRAIN, VALID  # noqa: E402
 from src.features import feature_columns  # noqa: E402
 from src.metrics import brier, pr_auc, precision_at_budget, recall_at_budget  # noqa: E402
 
-FEATURES_PARQUET = DATA / "features.parquet"
+WEATHER = "--weather" in sys.argv[1:]
+FEATURES_PARQUET = DATA / ("features_weather.parquet" if WEATHER else "features.parquet")
+VARIANT = "with weather" if WEATHER else "no weather"      # goes into the model name in validation_scores.csv
+TAG = "weather" if WEATHER else "no_weather"               # goes into the result file names
 SCORES_CSV = DATA / "validation_scores.csv"
 THRESHOLD_JSON = ROOT / "results" / "threshold.json"
 RESULTS = ROOT / "results"
@@ -105,7 +110,7 @@ def score_validation(valid: pd.DataFrame, prob: np.ndarray, thr: float, best_lea
     df["y_prob"] = prob
     df = df.sample(frac=1.0, random_state=TIE_SEED)
     return {
-        "model": "Random forest (no weather)",
+        "model": f"Random forest ({VARIANT})",
         "split": "validation (week 6)",
         "threshold_abs_net_flow": thr,
         "pr_auc": round(pr_auc(df["y_true"], df["y_prob"]), 6),
@@ -117,7 +122,7 @@ def score_validation(valid: pd.DataFrame, prob: np.ndarray, thr: float, best_lea
         "n_problem_hours": int(df["y_true"].sum()),
         "problem_rate": round(float(df["y_true"].mean()), 6),
         "random_guess_pr_auc": round(float(df["y_true"].mean()), 6),
-        "note": (f"16 f_* lag+calendar cols; n_estimators={N_ESTIMATORS}, "
+        "note": (f"{len(feature_columns(valid))} f_* cols ({FEATURES_PARQUET.name}); n_estimators={N_ESTIMATORS}, "
                  f"min_samples_leaf={best_leaf} chosen on weeks 1-4 -> week 5, max_features=sqrt"),
         "script": "analysis/08_random_forest.py",
         "run_date": date.today().isoformat(),
@@ -125,11 +130,12 @@ def score_validation(valid: pd.DataFrame, prob: np.ndarray, thr: float, best_lea
 
 
 def write_scores(new_row: dict) -> pd.DataFrame:
-    """Append this script's row to data_processed/validation_scores.csv, replacing any earlier row from this script."""
+    """Append this row to data_processed/validation_scores.csv, replacing any earlier row of the same model
+    (so the no-weather and with-weather rows of this script are kept side by side)."""
     new = pd.DataFrame([new_row])
     if SCORES_CSV.exists():
         old = pd.read_csv(SCORES_CSV)
-        old = old[old["script"] != "analysis/08_random_forest.py"]
+        old = old[old["model"] != new_row["model"]]
         new = pd.concat([old, new], ignore_index=True)
     new.to_csv(SCORES_CSV, index=False, lineterminator="\n")
     return new
@@ -194,12 +200,12 @@ def main() -> None:
         "feature_importances": [{"feature": f, "importance": float(v)} for f, v in imp.items()],
         "validation_week6": row,
     }
-    (RESULTS / "rf_no_weather_summary.json").write_text(
+    (RESULTS / f"rf_{TAG}_summary.json").write_text(
         json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
     preds_out = valid[["station_id", "hour_start", "problem_hour"]].copy()
     preds_out["y_prob"] = valid_prob
-    preds_out.to_parquet(RESULTS / "rf_no_weather_valid_preds.parquet", index=False)
+    preds_out.to_parquet(RESULTS / f"rf_{TAG}_valid_preds.parquet", index=False)
 
     table = write_scores(row)
     print("\nValidation Week 6 (shared table):")
