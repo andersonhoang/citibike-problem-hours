@@ -13,238 +13,262 @@
     "f_net_lag24",
     "f_net_lag168",
     "f_problem_lag168",
+    "f_absnet_lag24",
+    "f_absnet_lag168",
+    "f_absnet_mean7d",
+    "f_activity_6h",
     "f_hour",
     "f_dow",
     "f_weekend",
     "f_holiday"
   ],
   "tuning_split": "fit weeks 1-4 (1-28 Sep) -> score PR-AUC on week 5 (29 Sep-5 Oct)",
-  "chosen_C": 0.03,
+  "chosen_C": 0.1,
   "tuning_table": [
     {
       "C": 0.0003,
-      "week5_pr_auc": 0.236304,
-      "week5_brier": 0.041778,
-      "nonzero_coefs": 1,
-      "fit_seconds": 0.5
-    },
-    {
-      "C": 0.001,
-      "week5_pr_auc": 0.330235,
-      "week5_brier": 0.040557,
+      "week5_pr_auc": 0.509094,
+      "week5_brier": 0.036255,
       "nonzero_coefs": 4,
-      "fit_seconds": 0.6
-    },
-    {
-      "C": 0.003,
-      "week5_pr_auc": 0.380432,
-      "week5_brier": 0.039427,
-      "nonzero_coefs": 14,
       "fit_seconds": 0.7
     },
     {
+      "C": 0.001,
+      "week5_pr_auc": 0.520909,
+      "week5_brier": 0.034847,
+      "nonzero_coefs": 7,
+      "fit_seconds": 0.7
+    },
+    {
+      "C": 0.003,
+      "week5_pr_auc": 0.525075,
+      "week5_brier": 0.034459,
+      "nonzero_coefs": 10,
+      "fit_seconds": 0.8
+    },
+    {
       "C": 0.01,
-      "week5_pr_auc": 0.398781,
-      "week5_brier": 0.038551,
-      "nonzero_coefs": 26,
-      "fit_seconds": 1.2
+      "week5_pr_auc": 0.532207,
+      "week5_brier": 0.03408,
+      "nonzero_coefs": 23,
+      "fit_seconds": 1.1
     },
     {
       "C": 0.03,
-      "week5_pr_auc": 0.402591,
-      "week5_brier": 0.038356,
-      "nonzero_coefs": 35,
-      "fit_seconds": 2.7
+      "week5_pr_auc": 0.535341,
+      "week5_brier": 0.033869,
+      "nonzero_coefs": 34,
+      "fit_seconds": 2.3
     },
     {
       "C": 0.1,
-      "week5_pr_auc": 0.402578,
-      "week5_brier": 0.038306,
-      "nonzero_coefs": 38,
-      "fit_seconds": 6.8
+      "week5_pr_auc": 0.535876,
+      "week5_brier": 0.033826,
+      "nonzero_coefs": 40,
+      "fit_seconds": 5.7
     },
     {
       "C": 0.3,
-      "week5_pr_auc": 0.402135,
-      "week5_brier": 0.038297,
-      "nonzero_coefs": 39,
-      "fit_seconds": 17.1
+      "week5_pr_auc": 0.535858,
+      "week5_brier": 0.033823,
+      "nonzero_coefs": 43,
+      "fit_seconds": 16.7
     },
     {
       "C": 1.0,
-      "week5_pr_auc": 0.402109,
-      "week5_brier": 0.038294,
-      "nonzero_coefs": 39,
-      "fit_seconds": 51.2
+      "week5_pr_auc": 0.535838,
+      "week5_brier": 0.033823,
+      "nonzero_coefs": 43,
+      "fit_seconds": 46.8
     }
   ],
-  "n_total_transformed_features": 45,
-  "n_nonzero_coefs": 37,
+  "n_total_transformed_features": 49,
+  "n_nonzero_coefs": 42,
   "nonzero_coefs": [
     {
-      "feature": "cat__f_hour_4",
-      "coef": -1.829405
-    },
-    {
       "feature": "cat__f_hour_3",
-      "coef": -1.828791
+      "coef": -2.33824
     },
     {
-      "feature": "cat__f_hour_8",
-      "coef": 1.795262
-    },
-    {
-      "feature": "cat__f_hour_17",
-      "coef": 1.570112
+      "feature": "cat__f_hour_4",
+      "coef": -2.3368
     },
     {
       "feature": "cat__f_hour_2",
-      "coef": -1.525108
+      "coef": -1.632152
     },
     {
       "feature": "cat__f_hour_1",
-      "coef": -1.292253
+      "coef": -1.303193
     },
     {
-      "feature": "cat__f_hour_7",
-      "coef": 1.280087
-    },
-    {
-      "feature": "cat__f_hour_18",
-      "coef": 1.265979
-    },
-    {
-      "feature": "cat__f_hour_9",
-      "coef": 1.214084
-    },
-    {
-      "feature": "cat__f_hour_16",
-      "coef": 0.977178
-    },
-    {
-      "feature": "cat__f_hour_0",
-      "coef": -0.953176
+      "feature": "cat__f_hour_8",
+      "coef": 0.971553
     },
     {
       "feature": "cat__f_hour_5",
-      "coef": -0.747362
+      "coef": -0.914917
     },
     {
-      "feature": "cat__f_hour_19",
-      "coef": 0.669232
+      "feature": "cat__f_hour_0",
+      "coef": -0.909218
+    },
+    {
+      "feature": "cat__f_hour_17",
+      "coef": 0.806812
+    },
+    {
+      "feature": "cat__f_hour_7",
+      "coef": 0.795722
+    },
+    {
+      "feature": "cat__f_hour_18",
+      "coef": 0.736438
+    },
+    {
+      "feature": "cat__f_hour_9",
+      "coef": 0.686536
     },
     {
       "feature": "cat__f_hour_23",
-      "coef": -0.617803
+      "coef": -0.55158
     },
     {
-      "feature": "num__f_problem_lag168",
-      "coef": 0.510398
+      "feature": "cat__f_hour_16",
+      "coef": 0.504547
+    },
+    {
+      "feature": "cat__f_hour_19",
+      "coef": 0.493625
+    },
+    {
+      "feature": "num__f_absnet_mean7d",
+      "coef": 0.433219
+    },
+    {
+      "feature": "num__f_absnet_lag168",
+      "coef": 0.400116
     },
     {
       "feature": "num__f_weekend",
-      "coef": -0.319251
+      "coef": -0.397967
     },
     {
-      "feature": "cat__f_hour_6",
-      "coef": 0.30451
-    },
-    {
-      "feature": "cat__f_hour_21",
-      "coef": -0.300161
+      "feature": "num__f_absnet_lag24",
+      "coef": 0.315628
     },
     {
       "feature": "num__f_holiday",
-      "coef": -0.268705
+      "coef": -0.289986
     },
     {
-      "feature": "cat__f_hour_22",
-      "coef": -0.216627
-    },
-    {
-      "feature": "cat__f_dow_7",
-      "coef": -0.196488
-    },
-    {
-      "feature": "cat__f_hour_11",
-      "coef": -0.176479
-    },
-    {
-      "feature": "cat__f_hour_15",
-      "coef": 0.156482
-    },
-    {
-      "feature": "num__f_dep_lag3",
-      "coef": 0.154909
+      "feature": "cat__f_hour_21",
+      "coef": -0.244502
     },
     {
       "feature": "cat__f_dow_5",
-      "coef": -0.126843
-    },
-    {
-      "feature": "num__f_arr_lag5",
-      "coef": -0.116351
-    },
-    {
-      "feature": "num__f_arr_lag3",
-      "coef": 0.098376
-    },
-    {
-      "feature": "cat__f_hour_12",
-      "coef": -0.094029
-    },
-    {
-      "feature": "cat__f_hour_10",
-      "coef": 0.055823
-    },
-    {
-      "feature": "num__f_net_lag4",
-      "coef": -0.04605
-    },
-    {
-      "feature": "cat__f_dow_2",
-      "coef": 0.035049
-    },
-    {
-      "feature": "num__f_arr_lag4",
-      "coef": -0.03413
-    },
-    {
-      "feature": "cat__f_hour_14",
-      "coef": 0.030783
-    },
-    {
-      "feature": "num__f_net_lag24",
-      "coef": -0.023326
-    },
-    {
-      "feature": "num__f_net_lag168",
-      "coef": 0.017313
-    },
-    {
-      "feature": "num__f_dep_lag5",
-      "coef": -0.01443
+      "coef": -0.243209
     },
     {
       "feature": "cat__f_dow_1",
-      "coef": -0.006051
+      "coef": 0.170035
+    },
+    {
+      "feature": "cat__f_dow_2",
+      "coef": 0.153704
+    },
+    {
+      "feature": "cat__f_hour_22",
+      "coef": -0.14516
+    },
+    {
+      "feature": "cat__f_hour_10",
+      "coef": 0.135768
+    },
+    {
+      "feature": "cat__f_hour_11",
+      "coef": -0.113581
+    },
+    {
+      "feature": "num__f_dep_lag3",
+      "coef": 0.104253
+    },
+    {
+      "feature": "num__f_activity_6h",
+      "coef": 0.100212
+    },
+    {
+      "feature": "num__f_dep_lag5",
+      "coef": -0.098579
+    },
+    {
+      "feature": "num__f_arr_lag5",
+      "coef": -0.094593
+    },
+    {
+      "feature": "cat__f_hour_12",
+      "coef": -0.090113
+    },
+    {
+      "feature": "num__f_arr_lag3",
+      "coef": 0.077825
+    },
+    {
+      "feature": "num__f_arr_lag4",
+      "coef": -0.060301
+    },
+    {
+      "feature": "num__f_problem_lag168",
+      "coef": 0.041586
+    },
+    {
+      "feature": "num__f_net_lag168",
+      "coef": 0.031378
+    },
+    {
+      "feature": "cat__f_hour_20",
+      "coef": -0.031127
+    },
+    {
+      "feature": "num__f_net_lag24",
+      "coef": -0.024684
+    },
+    {
+      "feature": "cat__f_dow_7",
+      "coef": -0.018612
+    },
+    {
+      "feature": "num__f_net_lag4",
+      "coef": -0.017857
+    },
+    {
+      "feature": "cat__f_hour_15",
+      "coef": 0.017566
+    },
+    {
+      "feature": "cat__f_dow_4",
+      "coef": -0.010816
+    },
+    {
+      "feature": "cat__f_hour_14",
+      "coef": 0.007233
     }
   ],
   "validation_week6": {
     "model": "Lasso logistic regression (no weather)",
     "split": "validation (week 6)",
     "threshold_abs_net_flow": 15.0,
-    "pr_auc": 0.351078,
-    "precision_at_budget": 0.14375,
-    "recall_at_budget": 0.245178,
-    "brier": 0.030281,
+    "pr_auc": 0.469554,
+    "precision_at_budget": 0.197619,
+    "recall_at_budget": 0.337056,
+    "brier": 0.027269,
     "alert_budget_per_hour": 20,
     "n_rows": 50400,
     "n_problem_hours": 1970,
     "problem_rate": 0.039087,
     "random_guess_pr_auc": 0.039087,
-    "note": "16 f_* lag+calendar cols; C=0.03 tuned on weeks 1-4 -> week 5; 37 nonzero coefs",
+    "note": "20 f_* cols (features.parquet); C=0.1 tuned on weeks 1-4 -> week 5; 42 nonzero coefs",
     "script": "analysis/05_lasso.py",
-    "run_date": "2026-11-29"
+    "run_date": "2026-12-05"
   }
 }
