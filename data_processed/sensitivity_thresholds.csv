@@ -1,0 +1,19 @@
+threshold,definition,model,pr_auc,precision_at_budget,recall_at_budget,brier,n_problem_hours,problem_rate
+10.0,10% of training hours,Baseline 1: same station-hour last week,0.212274,0.207738,0.135416,0.123185,10309,0.102272
+10.0,10% of training hours,Baseline 2: historical rate (station x hour x day type),0.510058,0.318452,0.207586,0.067695,10309,0.102272
+10.0,10% of training hours,Lasso logistic regression (no weather),0.475808,0.297024,0.193617,0.070605,10309,0.102272
+10.0,10% of training hours,Random forest (no weather),0.522514,0.316071,0.206034,0.066988,10309,0.102272
+10.0,10% of training hours,Lasso logistic regression (with weather),0.47811,0.295833,0.192841,0.070863,10309,0.102272
+10.0,10% of training hours,Random forest (with weather),0.521,0.31369,0.204482,0.067439,10309,0.102272
+15.0,5% (main analysis),Baseline 1: same station-hour last week,0.175122,0.129464,0.20111,0.050952,4326,0.042917
+15.0,5% (main analysis),Baseline 2: historical rate (station x hour x day type),0.507538,0.205506,0.319233,0.028411,4326,0.042917
+15.0,5% (main analysis),Lasso logistic regression (no weather),0.483138,0.196429,0.305132,0.029583,4326,0.042917
+15.0,5% (main analysis),Random forest (no weather),0.521038,0.204613,0.317846,0.028169,4326,0.042917
+15.0,5% (main analysis),Lasso logistic regression (with weather),0.484564,0.196429,0.305132,0.029894,4326,0.042917
+15.0,5% (main analysis),Random forest (with weather),0.517229,0.204315,0.317383,0.028432,4326,0.042917
+18.0,3% of training hours,Baseline 1: same station-hour last week,0.17006,0.099554,0.242743,0.031875,2756,0.027341
+18.0,3% of training hours,Baseline 2: historical rate (station x hour x day type),0.512255,0.161012,0.392598,0.017996,2756,0.027341
+18.0,3% of training hours,Lasso logistic regression (no weather),0.489298,0.153571,0.374456,0.018738,2756,0.027341
+18.0,3% of training hours,Random forest (no weather),0.515855,0.157292,0.383527,0.018017,2756,0.027341
+18.0,3% of training hours,Lasso logistic regression (with weather),0.48996,0.152976,0.373004,0.018944,2756,0.027341
+18.0,3% of training hours,Random forest (with weather),0.513537,0.15625,0.380987,0.018118,2756,0.027341
