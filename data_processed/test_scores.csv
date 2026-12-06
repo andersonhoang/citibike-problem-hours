@@ -1,0 +1,7 @@
+model,split,threshold_abs_net_flow,pr_auc,precision_at_budget,recall_at_budget,brier,alert_budget_per_hour,n_rows,n_problem_hours,problem_rate,random_guess_pr_auc,note,script,run_date
+Baseline 1: same station-hour last week,test (weeks 7-8),15.0,0.175122,0.129464,0.20111,0.050952,20,100800,4326,0.042917,0.042917,risk is the 0/1 problem flag 168 h earlier,analysis/09_final_test.py,2026-12-06
+Baseline 2: historical rate (station x hour x day type),test (weeks 7-8),15.0,0.507538,0.205506,0.319233,0.028411,20,100800,4326,0.042917,0.042917,weeks 1-6 rates; 0 test rows used the station fallback,analysis/09_final_test.py,2026-12-06
+Lasso logistic regression (no weather),test (weeks 7-8),15.0,0.483138,0.196429,0.305132,0.029583,20,100800,4326,0.042917,0.042917,20 f_* cols; C=0.1 frozen; refit on weeks 1-6,analysis/09_final_test.py,2026-12-06
+Random forest (no weather),test (weeks 7-8),15.0,0.521038,0.204613,0.317846,0.028169,20,100800,4326,0.042917,0.042917,"20 f_* cols; n_estimators=200, min_samples_leaf=20 frozen; refit on weeks 1-6",analysis/09_final_test.py,2026-12-06
+Lasso logistic regression (with weather),test (weeks 7-8),15.0,0.484564,0.196429,0.305132,0.029894,20,100800,4326,0.042917,0.042917,24 f_* cols; C=0.03 frozen; refit on weeks 1-6,analysis/09_final_test.py,2026-12-06
+Random forest (with weather),test (weeks 7-8),15.0,0.517229,0.204315,0.317383,0.028432,20,100800,4326,0.042917,0.042917,"24 f_* cols; n_estimators=200, min_samples_leaf=20 frozen; refit on weeks 1-6",analysis/09_final_test.py,2026-12-06
