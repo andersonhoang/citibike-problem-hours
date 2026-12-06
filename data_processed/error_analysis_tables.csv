@@ -1,0 +1,45 @@
+section,group,n_problem_hours,forest_recall,baseline2_recall
+hour of day,0,7,0.4286,0.4286
+hour of day,1,8,0.125,0.25
+hour of day,2,3,0.0,0.0
+hour of day,5,23,1.0,1.0
+hour of day,6,148,0.7432,0.7568
+hour of day,7,348,0.3879,0.3937
+hour of day,8,790,0.2165,0.2165
+hour of day,9,486,0.3251,0.3251
+hour of day,10,133,0.3684,0.3835
+hour of day,11,83,0.2048,0.2651
+hour of day,12,76,0.25,0.2368
+hour of day,13,91,0.2857,0.2418
+hour of day,14,96,0.4896,0.4062
+hour of day,15,140,0.4571,0.5214
+hour of day,16,314,0.4236,0.4299
+hour of day,17,630,0.246,0.2524
+hour of day,18,474,0.2447,0.2384
+hour of day,19,224,0.2723,0.2277
+hour of day,20,101,0.3069,0.3267
+hour of day,21,76,0.2895,0.3158
+hour of day,22,59,0.4746,0.4915
+hour of day,23,16,0.375,0.375
+day type,Columbus Day (13 Oct),45,0.4,0.1556
+day type,weekday,3720,0.3269,0.3336
+day type,weekend,561,0.2513,0.2371
+direction,emptying (more departures),2092,0.3074,0.2916
+direction,filling (more arrivals),2234,0.3277,0.3451
+size of |net flow|,15-19,2292,0.2129,0.2129
+size of |net flow|,20-29,1426,0.331,0.331
+size of |net flow|,30+,608,0.6826,0.6924
+problem 168 h earlier,also a problem 168 h earlier,1605,0.5844,0.5165
+problem 168 h earlier,not a problem 168 h earlier,2721,0.1606,0.2029
+weather at H-3,dry at H-3,3915,0.3142,0.3165
+weather at H-3,rain at H-3,411,0.3528,0.3455
+top 10 stations by misses,5659.05,40,0.225,0.175
+top 10 stations by misses,5553.10,32,0.0312,0.0938
+top 10 stations by misses,6726.01,36,0.1944,0.3056
+top 10 stations by misses,6140.05,40,0.375,0.2
+top 10 stations by misses,6098.10,27,0.0741,0.0
+top 10 stations by misses,5515.02,39,0.359,0.6154
+top 10 stations by misses,5610.09,30,0.1667,0.0667
+top 10 stations by misses,5626.15,36,0.3056,0.3056
+top 10 stations by misses,5788.13,37,0.3514,0.4324
+top 10 stations by misses,6450.05,47,0.4894,0.617

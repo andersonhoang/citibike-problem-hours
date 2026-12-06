@@ -1,0 +1,30 @@
+{
+  "model": "Random forest (no weather)",
+  "alerts_per_hour": 20,
+  "threshold": 15,
+  "ceiling": {
+    "max_possible_recall_at_20": 0.5811,
+    "max_possible_precision_at_20": 0.3741,
+    "calendar_hours_with_more_than_20_problems": 59,
+    "calendar_hours_with_zero_problems": 84,
+    "n_calendar_hours": 336
+  },
+  "counts": {
+    "problem_hours": 4326,
+    "hits": 1375,
+    "misses": 2951,
+    "false_alarms": 5345,
+    "alerts": 6720
+  },
+  "stations": {
+    "stations_with_a_problem_hour": 288,
+    "stations_with_5plus_problem_hours_never_alerted": 84,
+    "share_of_misses_in_top10_stations": 0.0895,
+    "share_of_problem_hours_in_top10_stations_by_misses": 0.0841
+  },
+  "false_alarms": {
+    "share_with_abs_net_flow_10_to_14": 0.1364,
+    "share_with_abs_net_flow_under_5": 0.6047,
+    "median_abs_net_flow": 3.0
+  }
+}
