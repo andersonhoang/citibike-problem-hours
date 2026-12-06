@@ -1,0 +1,25 @@
+model,metric,point,ci_low,ci_high,diff_vs_baseline2,diff_ci_low,diff_ci_high,share_resamples_better_than_baseline2
+Baseline 1: same station-hour last week,pr_auc,0.175122,0.107324,0.232612,-0.332416,-0.385736,-0.271761,0.0
+Baseline 1: same station-hour last week,precision_at_budget,0.129464,0.089728,0.170833,-0.076042,-0.102381,-0.051332,0.0
+Baseline 1: same station-hour last week,recall_at_budget,0.20111,0.176064,0.221933,-0.118123,-0.140525,-0.098695,0.0
+Baseline 1: same station-hour last week,brier,0.050952,0.042986,0.059077,0.022542,0.016511,0.02874,0.0
+Baseline 2: historical rate (station x hour x day type),pr_auc,0.507538,0.407146,0.577629,0.0,0.0,0.0,
+Baseline 2: historical rate (station x hour x day type),precision_at_budget,0.205506,0.144334,0.26801,0.0,0.0,0.0,
+Baseline 2: historical rate (station x hour x day type),recall_at_budget,0.319233,0.298427,0.333114,0.0,0.0,0.0,
+Baseline 2: historical rate (station x hour x day type),brier,0.028411,0.023485,0.033053,0.0,0.0,0.0,
+Lasso logistic regression (no weather),pr_auc,0.483138,0.348185,0.565341,-0.024399,-0.06966,0.012959,0.107
+Lasso logistic regression (no weather),precision_at_budget,0.196429,0.137493,0.25417,-0.009077,-0.019494,0.000897,0.038
+Lasso logistic regression (no weather),recall_at_budget,0.305132,0.280331,0.325793,-0.014101,-0.027325,0.001579,0.038
+Lasso logistic regression (no weather),brier,0.029583,0.024265,0.035379,0.001172,-0.000575,0.003142,0.088
+Lasso logistic regression (with weather),pr_auc,0.484564,0.347982,0.56669,-0.022974,-0.069033,0.013901,0.11
+Lasso logistic regression (with weather),precision_at_budget,0.196429,0.137638,0.254468,-0.009077,-0.0192,0.000595,0.03
+Lasso logistic regression (with weather),recall_at_budget,0.305132,0.280386,0.325763,-0.014101,-0.027208,0.001063,0.03
+Lasso logistic regression (with weather),brier,0.029894,0.024284,0.035753,0.001483,-0.000347,0.003581,0.05
+Random forest (no weather),pr_auc,0.521038,0.401625,0.593838,0.0135,-0.019254,0.040851,0.771
+Random forest (no weather),precision_at_budget,0.204613,0.146417,0.263694,-0.000893,-0.007593,0.005063,0.362
+Random forest (no weather),recall_at_budget,0.317846,0.299569,0.332787,-0.001387,-0.010121,0.009415,0.362
+Random forest (no weather),brier,0.028169,0.023161,0.033601,-0.000242,-0.001645,0.001371,0.61
+Random forest (with weather),pr_auc,0.517229,0.396755,0.590857,0.009691,-0.023569,0.039523,0.699
+Random forest (with weather),precision_at_budget,0.204315,0.147433,0.262061,-0.00119,-0.008185,0.005357,0.332
+Random forest (with weather),recall_at_budget,0.317383,0.301188,0.331242,-0.001849,-0.010971,0.01035,0.332
+Random forest (with weather),brier,0.028432,0.023204,0.033952,2.1e-05,-0.001531,0.001657,0.475
