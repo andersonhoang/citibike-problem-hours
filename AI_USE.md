@@ -19,7 +19,7 @@ Mirrors the team **AI use log** on Notion. Every member must independently test 
 
 - **Tools.** Anderson and Joanna used Claude Code (Anthropic); Marcuz used Antigravity. Anderson also used Claude (chat) for planning.
 - **Code.** AI tools helped write code throughout. In git, 14 of 41 commits carry a Claude Code co-author line (Anderson 9, Joanna 5); Antigravity use is not tagged in git. Every script was run by the team and its results checked as listed in the table above.
-- **Report text.** The first draft was written with Claude Code from the committed results. Each member then revised their own sections. Share of the final text still as drafted by AI: [TO FILL IN after the rewrites].
+- **Report text.** The first draft was written with Claude Code from the committed results. Share of the final text as drafted by AI: almost all of it so far. The team chose what the report says and checks every number against the result files; any later rewrites by members will be recorded here.
 
 ## Compliance Notes
 - **No raw Citi Bike trip files** are ever uploaded to an AI tool or committed to this repository (Citi Bike Data Sharing Policy).
