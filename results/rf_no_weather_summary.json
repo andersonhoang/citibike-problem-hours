@@ -13,6 +13,10 @@
     "f_net_lag24",
     "f_net_lag168",
     "f_problem_lag168",
+    "f_absnet_lag24",
+    "f_absnet_lag168",
+    "f_absnet_mean7d",
+    "f_activity_6h",
     "f_hour",
     "f_dow",
     "f_weekend",
@@ -24,116 +28,132 @@
     "min_samples_leaf": 20,
     "max_features": "sqrt",
     "random_state": 42,
-    "final_fit_seconds": 19.5
+    "final_fit_seconds": 12.4
   },
   "leaf_comparison": [
     {
       "n_estimators": 200,
       "min_samples_leaf": 1,
       "max_features": "sqrt",
-      "week5_pr_auc": 0.526633,
-      "week5_brier": 0.034327,
-      "fit_seconds": 15.9
+      "week5_pr_auc": 0.563296,
+      "week5_brier": 0.032718,
+      "fit_seconds": 10.5
     },
     {
       "n_estimators": 200,
       "min_samples_leaf": 20,
       "max_features": "sqrt",
-      "week5_pr_auc": 0.54975,
-      "week5_brier": 0.033521,
-      "fit_seconds": 14.4
+      "week5_pr_auc": 0.576336,
+      "week5_brier": 0.032303,
+      "fit_seconds": 9.6
     },
     {
       "n_estimators": 200,
       "min_samples_leaf": 50,
       "max_features": "sqrt",
-      "week5_pr_auc": 0.545651,
-      "week5_brier": 0.033814,
-      "fit_seconds": 13.7
+      "week5_pr_auc": 0.572838,
+      "week5_brier": 0.032501,
+      "fit_seconds": 9.0
     }
   ],
   "feature_importances_note": "Mean decrease in impurity; descriptive/predictive only, NOT causal.",
   "feature_importances": [
     {
-      "feature": "f_net_lag24",
-      "importance": 0.235335
+      "feature": "f_absnet_mean7d",
+      "importance": 0.258726
     },
     {
-      "feature": "f_net_lag168",
-      "importance": 0.230832
+      "feature": "f_absnet_lag168",
+      "importance": 0.15303
     },
     {
       "feature": "f_problem_lag168",
-      "importance": 0.224121
+      "importance": 0.110087
     },
     {
-      "feature": "f_hour",
-      "importance": 0.064931
+      "feature": "f_absnet_lag24",
+      "importance": 0.102309
+    },
+    {
+      "feature": "f_net_lag168",
+      "importance": 0.060133
+    },
+    {
+      "feature": "f_net_lag24",
+      "importance": 0.056289
     },
     {
       "feature": "f_dow",
-      "importance": 0.033478
-    },
-    {
-      "feature": "f_arr_lag3",
-      "importance": 0.024434
-    },
-    {
-      "feature": "f_arr_lag5",
-      "importance": 0.024132
-    },
-    {
-      "feature": "f_dep_lag5",
-      "importance": 0.023313
-    },
-    {
-      "feature": "f_arr_lag4",
-      "importance": 0.022506
-    },
-    {
-      "feature": "f_net_lag3",
-      "importance": 0.020995
-    },
-    {
-      "feature": "f_dep_lag3",
-      "importance": 0.02097
-    },
-    {
-      "feature": "f_dep_lag4",
-      "importance": 0.019606
-    },
-    {
-      "feature": "f_net_lag4",
-      "importance": 0.017177
+      "importance": 0.043169
     },
     {
       "feature": "f_weekend",
-      "importance": 0.016346
+      "importance": 0.028958
+    },
+    {
+      "feature": "f_activity_6h",
+      "importance": 0.028876
+    },
+    {
+      "feature": "f_hour",
+      "importance": 0.026063
+    },
+    {
+      "feature": "f_arr_lag3",
+      "importance": 0.016506
+    },
+    {
+      "feature": "f_arr_lag5",
+      "importance": 0.014842
+    },
+    {
+      "feature": "f_arr_lag4",
+      "importance": 0.014827
+    },
+    {
+      "feature": "f_net_lag3",
+      "importance": 0.014795
+    },
+    {
+      "feature": "f_dep_lag3",
+      "importance": 0.014742
+    },
+    {
+      "feature": "f_dep_lag4",
+      "importance": 0.013645
+    },
+    {
+      "feature": "f_dep_lag5",
+      "importance": 0.01331
+    },
+    {
+      "feature": "f_net_lag4",
+      "importance": 0.011972
     },
     {
       "feature": "f_net_lag5",
-      "importance": 0.016025
+      "importance": 0.010756
     },
     {
       "feature": "f_holiday",
-      "importance": 0.005799
+      "importance": 0.006965
     }
   ],
   "validation_week6": {
     "model": "Random forest (no weather)",
     "split": "validation (week 6)",
     "threshold_abs_net_flow": 15.0,
-    "pr_auc": 0.443532,
-    "precision_at_budget": 0.19256,
-    "recall_at_budget": 0.328426,
-    "brier": 0.027769,
+    "pr_auc": 0.483911,
+    "precision_at_budget": 0.202381,
+    "recall_at_budget": 0.345178,
+    "brier": 0.026553,
     "alert_budget_per_hour": 20,
     "n_rows": 50400,
     "n_problem_hours": 1970,
     "problem_rate": 0.039087,
     "random_guess_pr_auc": 0.039087,
-    "note": "16 f_* lag+calendar cols; n_estimators=200, min_samples_leaf=20 chosen on weeks 1-4 -> week 5, max_features=sqrt",
+    "note": "20 f_* cols (features.parquet); n_estimators=200, min_samples_leaf=20 chosen on weeks 1-4 -> week 5, max_features=sqrt",
     "script": "analysis/08_random_forest.py",
-    "run_date": "2026-11-29"
+    "run_date": "2026-12-05"
   }
 }

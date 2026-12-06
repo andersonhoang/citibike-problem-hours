@@ -1,0 +1,270 @@
+{
+  "model": "Lasso logistic regression (with weather)",
+  "features": [
+    "f_arr_lag3",
+    "f_dep_lag3",
+    "f_net_lag3",
+    "f_arr_lag4",
+    "f_dep_lag4",
+    "f_net_lag4",
+    "f_arr_lag5",
+    "f_dep_lag5",
+    "f_net_lag5",
+    "f_net_lag24",
+    "f_net_lag168",
+    "f_problem_lag168",
+    "f_absnet_lag24",
+    "f_absnet_lag168",
+    "f_absnet_mean7d",
+    "f_activity_6h",
+    "f_hour",
+    "f_dow",
+    "f_weekend",
+    "f_holiday",
+    "f_temp_lag3",
+    "f_precip_lag3",
+    "f_wind_lag3",
+    "f_rain_lag3"
+  ],
+  "tuning_split": "fit weeks 1-4 (1-28 Sep) -> score PR-AUC on week 5 (29 Sep-5 Oct)",
+  "chosen_C": 0.03,
+  "tuning_table": [
+    {
+      "C": 0.0003,
+      "week5_pr_auc": 0.5091,
+      "week5_brier": 0.036255,
+      "nonzero_coefs": 4,
+      "fit_seconds": 0.8
+    },
+    {
+      "C": 0.001,
+      "week5_pr_auc": 0.520909,
+      "week5_brier": 0.034847,
+      "nonzero_coefs": 7,
+      "fit_seconds": 0.9
+    },
+    {
+      "C": 0.003,
+      "week5_pr_auc": 0.525336,
+      "week5_brier": 0.034447,
+      "nonzero_coefs": 12,
+      "fit_seconds": 1.0
+    },
+    {
+      "C": 0.01,
+      "week5_pr_auc": 0.533212,
+      "week5_brier": 0.034054,
+      "nonzero_coefs": 26,
+      "fit_seconds": 1.3
+    },
+    {
+      "C": 0.03,
+      "week5_pr_auc": 0.5346,
+      "week5_brier": 0.033902,
+      "nonzero_coefs": 39,
+      "fit_seconds": 2.5
+    },
+    {
+      "C": 0.1,
+      "week5_pr_auc": 0.533918,
+      "week5_brier": 0.0339,
+      "nonzero_coefs": 43,
+      "fit_seconds": 6.2
+    },
+    {
+      "C": 0.3,
+      "week5_pr_auc": 0.533581,
+      "week5_brier": 0.03391,
+      "nonzero_coefs": 46,
+      "fit_seconds": 16.9
+    },
+    {
+      "C": 1.0,
+      "week5_pr_auc": 0.533399,
+      "week5_brier": 0.033916,
+      "nonzero_coefs": 47,
+      "fit_seconds": 56.5
+    }
+  ],
+  "n_total_transformed_features": 53,
+  "n_nonzero_coefs": 40,
+  "nonzero_coefs": [
+    {
+      "feature": "cat__f_hour_4",
+      "coef": -1.047541
+    },
+    {
+      "feature": "cat__f_hour_3",
+      "coef": -1.033796
+    },
+    {
+      "feature": "cat__f_hour_8",
+      "coef": 0.957593
+    },
+    {
+      "feature": "cat__f_hour_2",
+      "coef": -0.801555
+    },
+    {
+      "feature": "cat__f_hour_17",
+      "coef": 0.775474
+    },
+    {
+      "feature": "cat__f_hour_7",
+      "coef": 0.774597
+    },
+    {
+      "feature": "cat__f_hour_18",
+      "coef": 0.700551
+    },
+    {
+      "feature": "cat__f_hour_9",
+      "coef": 0.653787
+    },
+    {
+      "feature": "cat__f_hour_1",
+      "coef": -0.647006
+    },
+    {
+      "feature": "cat__f_hour_5",
+      "coef": -0.550857
+    },
+    {
+      "feature": "cat__f_hour_16",
+      "coef": 0.493816
+    },
+    {
+      "feature": "cat__f_hour_19",
+      "coef": 0.461175
+    },
+    {
+      "feature": "num__f_absnet_mean7d",
+      "coef": 0.451275
+    },
+    {
+      "feature": "cat__f_hour_0",
+      "coef": -0.427377
+    },
+    {
+      "feature": "num__f_weekend",
+      "coef": -0.427025
+    },
+    {
+      "feature": "num__f_absnet_lag168",
+      "coef": 0.413195
+    },
+    {
+      "feature": "num__f_absnet_lag24",
+      "coef": 0.321938
+    },
+    {
+      "feature": "cat__f_dow_5",
+      "coef": -0.290937
+    },
+    {
+      "feature": "num__f_holiday",
+      "coef": -0.277351
+    },
+    {
+      "feature": "cat__f_hour_23",
+      "coef": -0.205798
+    },
+    {
+      "feature": "num__f_dep_lag3",
+      "coef": 0.123218
+    },
+    {
+      "feature": "cat__f_hour_21",
+      "coef": -0.098749
+    },
+    {
+      "feature": "cat__f_dow_2",
+      "coef": 0.094703
+    },
+    {
+      "feature": "num__f_dep_lag5",
+      "coef": -0.092904
+    },
+    {
+      "feature": "num__f_arr_lag3",
+      "coef": 0.086694
+    },
+    {
+      "feature": "cat__f_dow_1",
+      "coef": 0.086229
+    },
+    {
+      "feature": "num__f_arr_lag5",
+      "coef": -0.077392
+    },
+    {
+      "feature": "cat__f_hour_10",
+      "coef": 0.074625
+    },
+    {
+      "feature": "num__f_precip_lag3",
+      "coef": -0.063472
+    },
+    {
+      "feature": "num__f_temp_lag3",
+      "coef": 0.052908
+    },
+    {
+      "feature": "num__f_arr_lag4",
+      "coef": -0.046208
+    },
+    {
+      "feature": "num__f_wind_lag3",
+      "coef": -0.043823
+    },
+    {
+      "feature": "num__f_problem_lag168",
+      "coef": 0.035884
+    },
+    {
+      "feature": "num__f_net_lag168",
+      "coef": 0.028139
+    },
+    {
+      "feature": "num__f_net_lag24",
+      "coef": -0.023915
+    },
+    {
+      "feature": "num__f_net_lag4",
+      "coef": -0.017369
+    },
+    {
+      "feature": "cat__f_dow_7",
+      "coef": -0.010064
+    },
+    {
+      "feature": "cat__f_hour_11",
+      "coef": -0.006014
+    },
+    {
+      "feature": "num__f_rain_lag3",
+      "coef": -0.001782
+    },
+    {
+      "feature": "cat__f_dow_3",
+      "coef": -0.000357
+    }
+  ],
+  "validation_week6": {
+    "model": "Lasso logistic regression (with weather)",
+    "split": "validation (week 6)",
+    "threshold_abs_net_flow": 15.0,
+    "pr_auc": 0.470463,
+    "precision_at_budget": 0.197024,
+    "recall_at_budget": 0.336041,
+    "brier": 0.027154,
+    "alert_budget_per_hour": 20,
+    "n_rows": 50400,
+    "n_problem_hours": 1970,
+    "problem_rate": 0.039087,
+    "random_guess_pr_auc": 0.039087,
+    "note": "24 f_* cols (features_weather.parquet); C=0.03 tuned on weeks 1-4 -> week 5; 40 nonzero coefs",
+    "script": "analysis/05_lasso.py",
+    "run_date": "2026-12-05"
+  }
+}
