@@ -15,6 +15,12 @@ Mirrors the team **AI use log** on Notion. Every member must independently test 
 | 2026-12-06 | Anderson | Claude Code | Error analysis, `analysis/12_error_analysis.py` (PR #23) | Where the forest misses problem hours and raises false alarms, vs Baseline 2 | Cross-checked the size-group counts by hand (a cross-tab of hits for both models). Anderson to reread: [TO CHECK] |
 | 2026-12-06 | Anderson | Claude Code | First draft of the report text (all sections) in Google Docs, including the Methods (Joanna) and Results (Marcuz) sections | Draft the report from the repository's results files and notes | Every number taken from the committed result files. Each section owner to check and rewrite in their own words: [TO CHECK] |
 
+## Summary by member
+
+- **Tools.** Anderson and Joanna used Claude Code (Anthropic); Marcuz used Antigravity. Anderson also used Claude (chat) for planning.
+- **Code.** AI tools helped write code throughout. In git, 14 of 41 commits carry a Claude Code co-author line (Anderson 9, Joanna 5); Antigravity use is not tagged in git. Every script was run by the team and its results checked as listed in the table above.
+- **Report text.** The first draft was written with Claude Code from the committed results. Each member then revised their own sections. Share of the final text still as drafted by AI: [TO FILL IN after the rewrites].
+
 ## Compliance Notes
 - **No raw Citi Bike trip files** are ever uploaded to an AI tool or committed to this repository (Citi Bike Data Sharing Policy).
 - Entries are added as each task is completed, recording **only checks actually performed** by team members.
