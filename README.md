@@ -39,6 +39,33 @@ Expected: `fad529850ef096b3ee3d6a7bc414362b9cb5fadfd8cb1b0c145eaa2a12f04114`. A 
 
 The CSVs in `data_processed/` are kept byte-for-byte as built (`.gitattributes` turns off Windows line-ending conversion for them), so the hash above is the same whether you hash the file right after cloning or after rebuilding it.
 
+## Full analysis: raw data to every table and figure in the report
+
+After the table is built (steps above), run these from the repository root, in this order. Each script prints what it saved.
+
+```
+python analysis/00_test_metrics.py          # hand-checked tests of the metric functions
+python analysis/01_weather_snapshot.py      # weather snapshot (already saved in data_processed/; skip to keep the frozen copy)
+python analysis/02_threshold.py             # problem-hour threshold from training weeks -> results/threshold.json
+python analysis/03_eda.py                   # Figure 1 and the other EDA figures -> figures/eda*.png
+python analysis/03_history.py               # lag history 25-31 Aug (needs the raw trips)
+python analysis/04_features.py              # 20 features -> data_processed/features.parquet
+python analysis/04_test_features.py         # leakage test and hand check
+python analysis/06_weather_join.py          # + 4 weather features -> data_processed/features_weather.parquet
+python analysis/07_baselines.py             # baselines on validation week 6 (Table 1)
+python analysis/05_lasso.py                 # lasso, tuned on weeks 1-4 -> 5, scored on week 6 (Table 1)
+python analysis/05_lasso.py --weather
+python analysis/08_random_forest.py         # random forest, same design (Table 1)
+python analysis/08_random_forest.py --weather
+python analysis/09_final_test.py            # frozen models, test weeks 7-8 scored once (Table 2)
+python analysis/10_bootstrap.py             # day-bootstrap intervals and per-group results (Table 2, Figure 2)
+python analysis/11_sensitivity.py           # thresholds 10 / 15 / 18, with and without weather
+python analysis/12_error_analysis.py        # error analysis (Figure 3)
+```
+
+- `analysis/ANALYSIS_PLAN.md` (git tag `plan-frozen`) is the frozen plan that `09` to `12` follow.
+- `09_final_test.py` stops if `data_processed/test_scores.csv` already exists, because the test weeks are scored once. To reproduce it in a fresh clone, delete that file first; a correct run recreates it byte for byte.
+
 ## Files
 
 | File | What it does |
