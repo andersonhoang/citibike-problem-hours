@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEARNING DECK · Citi Bike problem hours</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#14213d;--mute:#5b6b85;--line:#d9e1ec;--blue:#0a5bd8;--blue2:#5b9bff;--red:#e0343a;--amber:#f2a31b;--green:#1a9e5c;--teal:#0f9fa8;--orange:#f07b22;--grey:#b8c2d1;--soft:#f5f8fc}
+body.dark{--bg:#0d1424;--card:#16203a;--ink:#e9eefb;--mute:#9fb0cf;--line:#2a3756;--soft:#1c2846;--grey:#4b5a7a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex}
+#stagebox{flex:1;position:relative;overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--card);border-radius:14px;box-shadow:0 10px 40px rgba(20,33,61,.12);padding:56px 72px 48px;opacity:0;visibility:hidden;transition:opacity .45s ease;overflow:hidden}
+.slide.active{opacity:1;visibility:visible}
+.slide h1{font-size:54px;margin:0 0 10px;letter-spacing:-.5px;line-height:1.08}
+.slide h2{font-size:36px;margin:0 0 6px;letter-spacing:-.3px}
+.slide .kicker{font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+.slide .lead{font-size:21px;color:var(--mute);margin:0 0 22px;max-width:1050px;line-height:1.4}
+.slide .foot{position:absolute;left:72px;bottom:18px;font-size:13px;color:var(--mute)}
+.notes{display:none}
+.row{display:flex;gap:26px}
+.col{flex:1}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.big{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1}
+.red{color:var(--red)}.blue{color:var(--blue)}.green{color:var(--green)}.amber{color:var(--amber)}.mute{color:var(--mute)}
+.pop{opacity:0;transform:translateY(14px) scale(.98);transition:all .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 1s)}
+.slide.active .pop{opacity:1;transform:none}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}
+.sp-A{background:#0a5bd8}.sp-J{background:#0f9fa8}.sp-M{background:#f07b22}.sp-X{background:#6b7a99}
+svg text{font-family:inherit}
+.axis{stroke:var(--line);stroke-width:1}
+.lbl{fill:var(--mute);font-size:13px}
+/* HUD */
+#hud{position:fixed;left:14px;bottom:10px;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);z-index:5}
+#hud button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+#progress{position:fixed;left:0;top:0;height:4px;background:var(--blue);transition:width .3s;z-index:6}
+/* notes panel (learning) */
+#panel{display:none;width:440px;background:var(--card);border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 60px;font-size:15px;line-height:1.5}
+body.mode-learn #panel{display:block}
+#panel h3{margin:0 0 4px;font-size:19px}
+#panel h4{margin:16px 0 6px;font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue)}
+#panel .script p{background:var(--soft);border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;margin:6px 0}
+#panel .cue{font-weight:700;color:var(--teal)}
+#panel ul{padding-left:20px;margin:4px 0}
+#panel dt{font-weight:700;margin-top:8px}
+#panel dd{margin:2px 0 0 0;color:var(--mute)}
+#panel .trap{background:#fff3e0;border:1px solid #ffd59a;border-radius:8px;padding:8px 12px;color:#7a4a00}
+body.dark #panel .trap{background:#3a2a10;border-color:#6b4c14;color:#ffd59a}
+#timerbox{font-variant-numeric:tabular-nums}
+body.practice #panel .script p, body.practice #panel .nums li, body.practice #panel dd{filter:blur(6px);cursor:pointer;transition:filter .2s}
+body.practice #panel .reveal,body.practice #panel .script p.cue{filter:none!important;cursor:default}
+#runsheet{font-size:13px}#runsheet td,#runsheet th{padding:1px 8px;line-height:1.25}#runsheet .chip{padding:0 8px;font-size:11px}
+.learn-only{}
+/* title */
+.road{position:absolute;left:0;right:0;bottom:150px;height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 30px,transparent 30px 50px)}
+.rider{position:absolute;bottom:153px;width:64px;height:64px;color:var(--blue);animation:ride 9s linear infinite}
+.rider.r2{animation-delay:-3s;color:var(--teal)}.rider.r3{animation-delay:-6s;color:var(--orange)}
+@keyframes ride{from{left:-80px}to{left:1300px}}
+/* dock */
+.dockwrap{position:relative;height:300px}
+.dock{display:grid;grid-template-columns:repeat(6,72px);gap:10px;padding:18px;border:3px solid var(--line);border-radius:16px;width:max-content;background:var(--soft);transition:border-color .3s,box-shadow .3s}
+.dock.alarm{border-color:var(--red);box-shadow:0 0 0 8px rgba(224,52,58,.15)}
+.slot{width:72px;height:62px;border-radius:10px;background:var(--card);border:1px dashed var(--grey);display:flex;align-items:center;justify-content:center;color:var(--blue)}
+.slot svg{width:52px;height:52px;transition:all .35s}
+.slot.gone svg{opacity:0;transform:translateX(60px) rotate(8deg)}
+.truck{position:absolute;bottom:6px;left:1200px;width:150px;color:var(--orange);transition:left 1.6s cubic-bezier(.3,.7,.3,1)}
+.truck.in{left:560px}
+.badge{display:inline-block;padding:6px 14px;border-radius:10px;font-weight:800;font-size:20px;opacity:0;transition:opacity .3s}
+.badge.on{opacity:1}
+/* stats pipeline */
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:20px}
+.pipe .card{flex:1;text-align:center;padding:26px 14px}
+.pipe .arrow{width:46px;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--grey)}
+.pipe .big{font-size:40px;color:var(--blue)}
+.pipe .cap{font-size:16px;color:var(--mute);margin-top:8px;line-height:1.35}
+/* timeline */
+.tl{display:flex;gap:8px;margin-top:10px}
+.tl .h{flex:1;height:78px;border-radius:10px;background:var(--soft);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:17px;transition:all .4s}
+.tl .h small{font-weight:500;font-size:12px;color:var(--mute)}
+.tl .h.known{background:#dbe8ff;border-color:var(--blue);color:var(--blue)}
+.tl .h.act{background:repeating-linear-gradient(45deg,#fff1dc 0 8px,#ffe2b8 8px 16px);border-color:var(--amber);color:#9a5d00}
+.tl .h.pred{background:#ffe0e1;border-color:var(--red);color:var(--red)}
+.tl .h.ok{background:#dcf5e8;border-color:var(--green);color:var(--green)}
+.tl .h.spark{background:#fff;border-color:var(--red);box-shadow:0 0 0 6px rgba(224,52,58,.18)}
+body.dark .tl .h.known{background:#16336b}body.dark .tl .h.pred{background:#4a1b1f}body.dark .tl .h.ok{background:#123d2a}body.dark .tl .h.act{background:#3d2c0e}body.dark .tl .h.spark{background:#16203a}
+/* weeks */
+.weeks{display:flex;gap:10px;margin-top:30px;position:relative}
+.wk{flex:1;height:120px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-weight:700;font-size:20px;opacity:0;transform:translateY(20px);transition:all .45s}
+.wk small{font-weight:500;font-size:13px;opacity:.9}
+.wk.on{opacity:1;transform:none}
+.wk.train{background:var(--blue)}.wk.val{background:var(--teal)}.wk.test{background:#3c4a66}
+.flag{position:absolute;top:-34px;left:calc(75% - 6px);width:4px;height:190px;background:var(--red);opacity:0;transition:opacity .4s}
+.flag span{position:absolute;top:-6px;left:8px;white-space:nowrap;background:var(--red);color:#fff;font-size:14px;font-weight:700;padding:4px 10px;border-radius:6px}
+.flag.on{opacity:1}
+/* models */
+.mcard{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px;min-height:330px;position:relative}
+.mcard h3{margin:6px 0 8px;font-size:22px}
+.mcard p{margin:0;color:var(--mute);font-size:16px;line-height:1.45}
+.mcard .ill{height:120px;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-bottom:6px}
+.lb{width:16px;background:var(--blue);border-radius:3px 3px 0 0;transition:height 1s ease 1.2s}
+.tree{width:26px;opacity:0;transform:scale(.4);transition:all .4s;color:var(--green)}
+.slide.active .tree{opacity:1;transform:none}
+/* confusion */
+.cm{display:grid;grid-template-columns:120px 200px 200px;grid-template-rows:44px 130px 130px;gap:8px;font-size:15px}
+.cm div{display:flex;align-items:center;justify-content:center;border-radius:10px;text-align:center}
+.cm .cell{flex-direction:column;font-size:15px;color:#fff;font-weight:600}
+.cm .cell b{font-size:34px;font-variant-numeric:tabular-nums}
+.cm .tp{background:var(--green)}.cm .fp{background:var(--amber)}.cm .fn{background:var(--red)}.cm .tn{background:#8796b0}
+.cm .hd{color:var(--mute);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.gauge{height:16px;background:var(--line);border-radius:8px;overflow:hidden;margin:4px 0 12px}
+.gauge i{display:block;height:100%;background:var(--blue);transition:width .3s}
+/* waffle */
+.waffle{display:grid;grid-template-columns:repeat(10,30px);gap:5px}
+.waffle i{width:30px;height:30px;border-radius:6px;background:var(--line);transition:background .2s}
+.waffle i.on{background:var(--blue)}
+/* grid matrix */
+.gm{display:grid;grid-template-columns:200px repeat(24,1fr);gap:2px;font-size:11px}
+.gm .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);padding-right:6px;text-align:right;line-height:17px}
+.gm .c{height:17px;border-radius:3px;background:var(--soft);transition:background .4s,box-shadow .3s,transform .3s}
+.gm .hh{text-align:center;color:var(--mute)}
+.gm .c.prob{box-shadow:inset 0 0 0 2px var(--red)}
+.gm .c.caught{background:var(--green)!important;box-shadow:none}
+.gm .c.missed{background:var(--red)!important;box-shadow:none}
+.gm .c.fa{background:var(--amber)!important;box-shadow:none}
+.phase button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;margin-right:6px;cursor:pointer;font-size:14px}
+.phase button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:16px;font-size:14px;color:var(--mute)}
+.lg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+/* ring */
+.ring{width:190px;height:190px}
+.ring circle{fill:none;stroke-width:16}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1);transform:rotate(-90deg);transform-origin:50% 50%}
+/* qa bank */
+details{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
+details summary{cursor:pointer;font-weight:700}
+details p{margin:6px 0 2px;color:var(--mute);line-height:1.45}
+table.rs{border-collapse:collapse;width:100%;font-size:15px}
+table.rs td,table.rs th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.bar-g{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.barh{transform-box:fill-box;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.grown{transform:none}
+.fadein{opacity:0;transition:opacity .6s}.fadein.on{opacity:1}
+</style>
+</head>
+<body class="mode-learn">
+<svg style="display:none"><symbol id="bike" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16" r="3.6"/><circle cx="18.5" cy="16" r="3.6"/><path d="M5.5 16 9.5 8h6l3 8M9.5 8l3 8 3-8M8 5.5h3M15.5 8l-1-2.5h2"/></symbol>
+<symbol id="truck" viewBox="0 0 64 32" fill="currentColor"><rect x="2" y="6" width="38" height="18" rx="2"/><path d="M40 11h12l8 8v5H40z"/><circle cx="14" cy="26" r="5" fill="#333"/><circle cx="50" cy="26" r="5" fill="#333"/><rect x="45" y="13" width="7" height="5" fill="#cfe3ff"/></symbol>
+<symbol id="treei" viewBox="0 0 24 32" fill="currentColor"><path d="M12 1 3 14h5l-6 9h20l-6-9h5z"/><rect x="10" y="23" width="4" height="8" fill="#8a5a2b"/></symbol></svg>
+<div id="progress"></div>
+<div id="wrap"><div id="stagebox"><div id="deck">
+
+<!-- ============ LEARNING: RUN SHEET ============ -->
+<section class="slide learn-only" data-speaker="X" data-time="0">
+<div class="kicker">Learning deck · read this first</div>
+<h2>Run sheet: who says what, and for how long</h2>
+<p class="lead" style="margin-bottom:8px;font-size:18px">Target: 11 minutes (limit 10–12). Everyone speaks. The presenting deck has the same slides minus this one and the Q&amp;A bank.</p>
+<table class="rs" id="runsheet"></table>
+<div class="foot">Keys: ← → move · F full screen · D dark mode · P practice mode (blurs the script; click to reveal) · T start/stop timer</div>
+<aside class="notes"><h4>How to use this deck</h4><ul><li>Right panel = your script, the real meaning behind the slide, numbers to remember, and likely questions.</li><li><b>Practice mode (P)</b> blurs the script and numbers. Say it out loud from the green cue line, then click to check.</li><li>The timer (T) shows time on the current slide against its target.</li><li>Hand-overs are written into the script so transitions are smooth.</li></ul><div class="trap"><b>Rule of thumb:</b> the slide shows the picture; you say the sentence. Do not read numbers off the slide one by one, pick the one that matters.</div></aside>
+</section>
+
+<!-- 1 TITLE -->
+<section class="slide" data-speaker="A" data-time="20" data-title="Title">
+<div style="margin-top:70px" class="kicker">42.510 Statistical Learning for Data Science · SUTD</div>
+<h1>Predicting Citi Bike<br><span class="blue">problem hours</span> three hours ahead</h1>
+<p class="lead" style="margin-top:18px">Can we warn a rebalancing planner in time, using only data they would already have?</p>
+<p style="font-size:18px;margin-top:40px"><span class="chip sp-A">Anderson Hoang</span> <span class="chip sp-J">Joanna Chen</span> <span class="chip sp-M">Marcuz Duong</span></p>
+<div class="road"></div>
+<svg class="rider"><use href="#bike"/></svg><svg class="rider r2"><use href="#bike"/></svg><svg class="rider r3"><use href="#bike"/></svg>
+<aside class="notes">
+<div class="script"><h4>Script · Anderson · 0:20</h4><p class="cue">Cue: "Good morning…"</p><p>Good morning. We are Anderson, Joanna and Marcuz. Our project asks a practical question: can we predict, three hours ahead, which Citi Bike stations in New York will run badly out of balance, so that a planner has time to send a truck?</p></div>
+<h4>What's really going on</h4><p>This is a <b>prediction</b> project, not an explanation project. We never claim that X causes problems. We only ask: can we rank station-hours by risk well enough to help a planner?</p>
+<h4>Numbers to remember</h4><ul class="nums"><li>3 hours ahead</li><li>300 busiest NYC stations</li><li>Sep–Oct 2025</li></ul>
+</aside></section>
+
+<!-- 2 PROBLEM -->
+<section class="slide" data-speaker="A" data-time="40" data-title="Why it matters" data-anim="dock">
+<div class="kicker">The problem</div>
+<h2>Stations run empty or full, and trucks are slow</h2>
+<p class="lead">When far more bikes leave than arrive (or the reverse) within an hour, the station empties or fills up. Fixing it means sending a truck, which takes <b>about two hours</b> to organise.</p>
+<div class="dockwrap">
+ <div class="dock" id="dock"></div>
+ <div style="position:absolute;left:560px;top:20px"><span class="badge red" id="emptyb" style="background:#ffe0e1">Station empty: no bikes for the next riders</span></div>
+ <svg class="truck" id="truck" viewBox="0 0 64 32"><use href="#truck"/></svg>
+ <div style="position:absolute;left:560px;top:90px;font-size:19px;max-width:620px" class="fadein" id="dockq">So the planner needs a warning <b class="blue">before</b> it happens: which stations, which hour?</div>
+</div>
+<aside class="notes">
+<div class="script"><h4>Script · Anderson · 0:40</h4><p class="cue">Cue: "Picture a station at 8 am…"</p><p>Picture a station at 8 am near offices. Riders keep arriving, nobody takes a bike, the docks fill up. At a residential station the opposite happens and it empties. Either way, the next rider is stuck.</p><p>The fix is a truck that moves bikes, but organising a truck takes about two hours. So a warning is only useful if it comes early. That is why we predict three hours ahead.</p></div>
+<h4>What's really going on</h4><p>The 3-hour horizon is a design choice tied to the operator: ~2 h to organise a truck plus a little margin. A 1-hour-ahead model would probably score better (we did not test it), but it would come too late to act on.</p>
+<h4>Likely questions</h4><dl><dt>Why not just look at live dock counts?</dt><dd>Live counts tell you a station is empty now. We want to know 3 hours before, early enough to act. Live dock data is also not in the public trip files.</dd></dl>
+</aside></section>
+
+<!-- 3 DEFINITION -->
+<section class="slide" data-speaker="A" data-time="45" data-title="What is a problem hour" data-anim="netflow">
+<div class="kicker">Definition</div>
+<h2>A problem hour: net flow of 15 bikes or more, either way</h2>
+<p class="lead">Net flow = arrivals − departures in one station-hour. <b class="red">|net flow| ≥ 15</b> is the top 5% of training hours.</p>
+<svg id="nfsvg" width="1136" height="360"></svg>
+<div style="font-size:17px;margin-top:2px" class="mute">One real week: <b id="nfname"></b>, 13–19 Oct 2025. Shaded band = normal (−15 to +15). <span class="red" style="font-weight:700"><span id="nfcount">0</span> problem hours</span> this week.</div>
+<aside class="notes">
+<div class="script"><h4>Script · Anderson · 0:45</h4><p class="cue">Cue: "So what counts as a problem?"</p><p>So what counts as a problem? For every station and every hour we count arrivals minus departures; we call that net flow. If it is 15 or more in either direction, that hour is a problem hour.</p><p>Why 15? It is the 95th percentile in our training weeks, so about 5% of station-hours are problems. This chart is one real station for one week. You can see the morning and evening spikes break out of the normal band on weekdays, and almost nothing at the weekend.</p></div>
+<h4>What's really going on</h4><ul><li>Positive net flow = <b>filling</b> (more arrivals). Negative = <b>emptying</b>. Both count; training had 6,422 filling and 6,544 emptying problem hours, almost equal.</li><li>Net flow is a <b>proxy</b>: we do not know dock capacity or how many bikes were there at the start, so we cannot say the dock was literally empty.</li><li>The threshold was fixed from <b>training weeks only</b>, so the test weeks did not influence it.</li></ul>
+<h4>Numbers to remember</h4><ul class="nums"><li>Threshold 15 = 95th percentile of |net flow| (training)</li><li>Problem rate: train 5.15%, validation 3.91%, test 4.29%</li></ul>
+<h4>Likely questions</h4><dl><dt>Is 15 arbitrary?</dt><dd>It is a choice, so we tested 10 and 18 as well. The ranking of models did not change (Marcuz shows this later).</dd></dl>
+</aside></section>
+
+<!-- 4 DATA -->
+<section class="slide" data-speaker="A" data-time="45" data-title="Data and pipeline" data-anim="pipeline">
+<div class="kicker">Data</div>
+<h2>From 15 million trips to one clean table</h2>
+<p class="lead">Public Citi Bike trip records, Aug–Oct 2025 (Jersey City excluded). The licensed raw files never left our laptops; only aggregated tables are in the repo.</p>
+<div class="pipe">
+ <div class="card pop" style="--d:.1"><div class="big" data-count="15140880">0</div><div class="cap">trips in 3 monthly files</div></div><div class="arrow pop" style="--d:.5">→</div>
+ <div class="card pop" style="--d:.7"><div class="big" data-count="300">0</div><div class="cap">busiest stations, active all 35 training days<br><span class="mute">(341 excluded, reason logged)</span></div></div><div class="arrow pop" style="--d:1.1">→</div>
+ <div class="card pop" style="--d:1.3"><div class="big" data-count="403200">0</div><div class="cap">station-hours<br>300 × 24 h × 56 days, none missing</div></div><div class="arrow pop" style="--d:1.7">→</div>
+ <div class="card pop" style="--d:1.9"><div class="big" data-count="20">0</div><div class="cap">features per row<br><span class="mute">(+4 weather variant)</span></div></div>
+</div>
+<div class="row" style="margin-top:26px;font-size:17px">
+ <div class="col card pop" style="--d:2.3">✔ <b>get_data.py</b> downloads and checks the files</div>
+ <div class="col card pop" style="--d:2.5">✔ <b>check_outputs.py</b>: 17 automatic checks</div>
+ <div class="col card pop" style="--d:2.7">✔ Clean clone reruns to <b>identical</b> test scores</div>
+</div>
+<aside class="notes">
+<div class="script"><h4>Script · Anderson · 0:45</h4><p class="cue">Cue: "Our data is the public trip history…"</p><p>Our data is the public Citi Bike trip history: about 15 million trips from August to October 2025. We kept the 300 busiest stations, chosen using the training weeks only, so the later weeks stay untouched.</p><p>We turned the trips into one table: one row per station per hour, 403,200 rows with no gaps. Each row gets 20 features, plus four weather features in a second version. Everything is scripted and checked, and a clean copy of our repository reproduces the test scores exactly. Joanna will now show you what the data looks like.</p></div>
+<h4>What's really going on</h4><ul><li>Why choose stations from training weeks only? If we used all weeks, information from the test weeks would leak into a design choice.</li><li>A trip that crosses midnight counts as an arrival at its end hour.</li><li>The week 25–31 Aug is used only to fill the lag features of the first week, so no rows are dropped.</li><li>Licence: raw trip files cannot be redistributed, so the repo holds only aggregated tables.</li></ul>
+<h4>Numbers to remember</h4><ul class="nums"><li>15,140,880 trips</li><li>300 stations kept, 341 excluded</li><li>403,200 station-hours = 300 × 24 × 56</li><li>17 output checks</li></ul>
+<h4>Likely questions</h4><dl><dt>Why only 300 stations?</dt><dd>Busy stations are where problems happen and where trucks go. Quiet stations have almost no problem hours. It is a limitation: results may differ at quiet stations.</dd><dt>Can someone reproduce it?</dt><dd>Yes: README gives the run order; get_data.py downloads the public files; a clean clone gave byte-identical test scores.</dd></dl>
+</aside></section>
+
+<!-- 5 PATTERNS -->
+<section class="slide" data-speaker="J" data-time="35" data-title="When problems happen" data-anim="hourly">
+<div class="kicker">What the data shows</div>
+<h2>Problems cluster at the commuting peaks</h2>
+<p class="lead">Share of station-hours that are problem hours, by hour of day (training weeks).</p>
+<svg id="hrsvg" width="1136" height="400"></svg>
+<div><span class="lg"><i style="background:var(--blue)"></i>Weekdays</span><span class="lg"><i style="background:var(--grey)"></i>Weekends &amp; holidays</span></div>
+<aside class="notes">
+<div class="script"><h4>Script · Joanna · 0:35</h4><p class="cue">Cue: "Thanks Anderson. Problems are not random…"</p><p>Thanks Anderson. Problems are not random. On weekdays they pile up at the commuting peaks: at 8 am almost 30% of station-hours are problem hours, and about 25% at 5 pm. Overnight it is under 1%. At weekends it stays below 5% all day. Busy stations also have more problems: 7% for the busiest third against 3.8% for the quietest third. So time of day and the station itself carry a lot of signal.</p></div>
+<h4>What's really going on</h4><p>This plot is why the calendar features (hour, weekday, holiday) and the station's own history matter so much, and why a simple historical rate is a strong baseline.</p>
+<h4>Numbers to remember</h4><ul class="nums"><li>08:00 weekday: 29.5%</li><li>17:00 weekday: ~25%</li><li>Weekend: &lt; 5% all day</li><li>Busiest third 7.0% vs quietest third 3.8%</li></ul>
+</aside></section>
+
+<!-- 6 CUTOFF -->
+<section class="slide" data-speaker="J" data-time="45" data-title="The 3-hour rule" data-anim="cutoff">
+<div class="kicker">Method · no peeking</div>
+<h2>To predict hour H, we only use data up to H − 3</h2>
+<p class="lead">That leaves the planner about two hours to act. Every feature respects this cut-off.</p>
+<div class="tl" id="tl1"></div>
+<div style="display:flex;gap:26px;margin:10px 0 0;font-size:15px"><span class="lg"><i style="background:var(--blue)"></i>Known, used as features</span><span class="lg"><i style="background:var(--amber)"></i>Planner acts (~2 h)</span><span class="lg"><i style="background:var(--red)"></i>Hour we predict</span></div>
+<div class="fadein" id="leak" style="margin-top:34px">
+<h3 style="margin:0 0 8px;font-size:22px">Leakage test: we tried to break it</h3>
+<div style="font-size:17px;color:var(--mute);margin-bottom:10px">Set one hour's counts to extreme values ⚡, recompute all features, and check that nothing changes before that hour + 3.</div>
+<div class="tl" id="tl2"></div>
+</div>
+<aside class="notes">
+<div class="script"><h4>Script · Joanna · 0:45</h4><p class="cue">Cue: "The most important rule is: no peeking."</p><p>The most important rule is: no peeking. To predict hour H, we only use data up to the end of hour H minus 3. The two hours in between are when the planner organises the truck.</p><p>To make sure we really kept this rule, we ran a leakage test. We set one hour's counts to crazy values and recomputed every feature. Nothing changed for any hour before that hour plus three. So the model cannot secretly see the future.</p></div>
+<h4>What's really going on</h4><ul><li><b>Leakage</b> = using information you would not have at prediction time. It makes models look great in testing and fail in real use.</li><li>Our lag features start at H−3, H−4, H−5. "Same hour yesterday" (H−24) and "last week" (H−168) are also before H−3, so they are safe.</li><li>Weather in the weather variant is also the value <b>observed at H−3</b>, not a forecast for H.</li></ul>
+<h4>Likely questions</h4><dl><dt>How exactly does the leakage test work?</dt><dd>Change one hour's counts to extreme values, recompute features, compare with the original. Any feature that changed for an hour earlier than (changed hour + 3) would be leakage. None did.</dd></dl>
+<div class="trap">Do not say "we predict the next hour". It is three hours ahead.</div>
+</aside></section>
+
+<!-- 7 SPLIT -->
+<section class="slide" data-speaker="J" data-time="40" data-title="Time-ordered split" data-anim="split">
+<div class="kicker">Method · honest evaluation</div>
+<h2>Train on the past, test on the future, once</h2>
+<p class="lead">Weeks run Monday to Sunday, in time order. Settings were tuned inside the training weeks; the test weeks stayed locked.</p>
+<div class="weeks" id="weeks">
+ <div class="wk train">W1<small>1–7 Sep</small></div><div class="wk train">W2<small>8–14 Sep</small></div><div class="wk train">W3<small>15–21 Sep</small></div><div class="wk train">W4<small>22–28 Sep</small></div><div class="wk train">W5<small>29 Sep–5 Oct</small></div><div class="wk val">W6<small>6–12 Oct</small></div><div class="wk test"><span id="lk1">🔒</span> W7<small>13–19 Oct</small></div><div class="wk test"><span id="lk2">🔒</span> W8<small>20–26 Oct</small></div>
+ <div class="flag" id="flag"><span>Plan frozen (git tag)</span></div>
+</div>
+<div class="row" style="margin-top:30px;font-size:17px">
+<div class="col card pop" style="--d:1.2"><b class="blue">Training W1–5</b><br>Tune: fit W1–4, score W5</div>
+<div class="col card pop" style="--d:1.5"><b style="color:var(--teal)">Validation W6</b><br>Compare models, scored once each</div>
+<div class="col card pop" style="--d:1.8"><b>Test W7–8</b><br>Refit on W1–6, scored <b>once</b> after the freeze</div>
+</div>
+<aside class="notes">
+<div class="script"><h4>Script · Joanna · 0:40</h4><p class="cue">Cue: "We split the data by time…"</p><p>We split the data by time, never randomly. Weeks 1 to 5 are for training, week 6 for validation, weeks 7 and 8 for the final test. Model settings were tuned inside the training weeks: fit on weeks 1 to 4, score on week 5.</p><p>Before we touched the test weeks, we wrote down the full analysis plan and tagged it in git. Only then did we score the test weeks, once.</p></div>
+<h4>What's really going on</h4><ul><li>A random split would put Tuesday's hours in training and Wednesday's in test, with near-identical patterns, which gives over-optimistic scores. Time order mimics real use.</li><li>The <b>plan freeze</b> (ANALYSIS_PLAN.md + git tag "plan-frozen") is our proof that we did not tune on the test weeks.</li><li>Week 1 includes Labor Day; week 7 includes Columbus Day (13 Oct).</li></ul>
+<h4>Likely questions</h4><dl><dt>Why not cross-validation?</dt><dd>Random k-fold would mix future and past. We used a time-ordered hold-out inside training (W1–4 → W5) instead.</dd></dl>
+</aside></section>
+
+<!-- 8 FEATURES -->
+<section class="slide" data-speaker="J" data-time="30" data-title="Features">
+<div class="kicker">Method · what the models see</div>
+<h2>20 features, all known three hours earlier</h2>
+<div class="row" style="margin-top:26px">
+<div class="col card pop" style="--d:.1"><div style="font-size:38px">⏱️</div><h3 style="margin:6px 0">Recent flow</h3><p class="mute" style="font-size:16px;margin:0">Arrivals, departures and net flow 3, 4 and 5 hours before; trips in and out over H−8 to H−3</p></div>
+<div class="col card pop" style="--d:.4"><div style="font-size:38px">📅</div><h3 style="margin:6px 0">Same hour before</h3><p class="mute" style="font-size:16px;margin:0">Net flow at the same hour yesterday and last week</p></div>
+<div class="col card pop" style="--d:.7"><div style="font-size:38px">📍</div><h3 style="margin:6px 0">Station history</h3><p class="mute" style="font-size:16px;margin:0">Was it a problem last week? Size of imbalance yesterday, last week, 7-day average at this hour</p></div>
+<div class="col card pop" style="--d:1.0"><div style="font-size:38px">🗓️</div><h3 style="margin:6px 0">Calendar</h3><p class="mute" style="font-size:16px;margin:0">Hour of day, day of week, weekend, holiday</p></div>
+</div>
+<div class="card pop" style="--d:1.4;margin-top:22px;font-size:18px">🌧️ <b>Weather variant (24 features):</b> adds temperature, precipitation, wind and a rain flag, <b>observed at H−3</b> (Open-Meteo, CC BY 4.0).</div>
+<aside class="notes">
+<div class="script"><h4>Script · Joanna · 0:30</h4><p class="cue">Cue: "What does the model actually see?"</p><p>What does the model see? Four groups of features: recent flows three to five hours before; the same hour yesterday and last week; the station's own history of imbalance; and the calendar. A second version adds weather observed three hours earlier. All of these are known at the time of prediction.</p></div>
+<h4>What's really going on</h4><ul><li>The "station history" features were added after the first validation run (Marcuz explains this honestly on the validation slide).</li><li>All features are named f_* in the code; 20 in features.parquet, 24 in features_weather.parquet.</li></ul>
+<h4>Likely questions</h4><dl><dt>Why not use a weather forecast for hour H?</dt><dd>Historical forecasts are not in our data; using actual weather at H would be leakage. Observed weather at H−3 is what a planner really has.</dd></dl>
+</aside></section>
+
+<!-- 9 MODELS -->
+<section class="slide" data-speaker="J" data-time="40" data-title="Four models">
+<div class="kicker">Method · models</div>
+<h2>Two simple rules vs two learned models</h2>
+<div class="row" style="margin-top:22px">
+<div class="mcard pop" style="--d:.1"><div class="ill" style="font-size:70px;align-items:center">📆</div><span class="chip sp-X">Baseline 1</span><h3>Last week</h3><p>Was this same station-hour a problem exactly 168 hours ago? Yes/no.</p></div>
+<div class="mcard pop" style="--d:.4"><div class="ill" style="font-size:70px;align-items:center">📊</div><span class="chip sp-X">Baseline 2</span><h3>Historical rate</h3><p>Share of problem hours for this station × hour × day type (weekday or weekend/holiday) in past weeks.</p></div>
+<div class="mcard pop" style="--d:.7"><div class="ill" id="lassobars"></div><span class="chip sp-A">Lasso</span><h3>Logistic regression</h3><p>Weighted sum of features; the L1 penalty shrinks weak features to exactly zero.</p></div>
+<div class="mcard pop" style="--d:1.0"><div class="ill" id="forest"></div><span class="chip sp-M">Random forest</span><h3>200 trees vote</h3><p>Each tree splits the data on different features; the forest averages them. Can learn interactions.</p></div>
+</div>
+<aside class="notes">
+<div class="script"><h4>Script · Joanna · 0:40</h4><p class="cue">Cue: "We compared four models."</p><p>We compared four models. Two are simple rules a planner could use today: copy last week, or use the historical rate for that station, hour and type of day. Two are learned models: a lasso logistic regression, which keeps only the useful features, and a random forest of 200 trees, which can pick up interactions like "this station, at this hour, after a busy morning". Now Marcuz will show how we scored them.</p></div>
+<h4>What's really going on</h4><ul><li>Baselines matter: a fancy model is only useful if it beats a simple rule.</li><li>Lasso tuning: C chosen from 8 values in 0.0003–1 → 0.1 (no weather), 0.03 (weather). Features standardised; hour and weekday one-hot encoded.</li><li>Forest tuning: min leaf size from {1, 20, 50} → 20. √p features tried per split.</li><li>Tuning used W1–4 → W5 only.</li></ul>
+<h4>Likely questions</h4><dl><dt>Why lasso and random forest?</dt><dd>One simple, interpretable linear model and one flexible non-linear model: they cover both ends. Both are standard in scikit-learn.</dd><dt>Why not gradient boosting / deep learning?</dt><dd>Time and scope. The baseline was already hard to beat, which suggests the limit is the information in the data, not model complexity.</dd></dl>
+</aside></section>
+
+<!-- 10 METRICS -->
+<section class="slide" data-speaker="M" data-time="50" data-title="How we score" data-anim="cm">
+<div class="kicker">Scoring</div>
+<h2>Accuracy lies here. We ask: how many alerts are real?</h2>
+<div class="row" style="margin-top:14px">
+<div style="width:330px">
+ <div class="card"><div class="mute" style="font-size:15px">Always say "no problem":</div><div class="big red" style="margin:6px 0"><s>95.7%</s></div><div style="font-size:16px">accuracy, and it catches <b>zero</b> problems. Only 4.3% of test hours are problems.</div></div>
+ <div class="card" style="margin-top:14px;font-size:16px"><b>PR-AUC</b> (main metric): how well the model ranks real problems above the rest. Chance = <b>0.043</b>.<br><br><b>Planner view:</b> top <b>20 alerts per hour</b>.</div>
+</div>
+<div class="col">
+ <div class="row" style="gap:20px">
+  <div class="cm">
+   <div></div><div class="hd">Real problem</div><div class="hd">No problem</div>
+   <div class="hd">Alert</div><div class="cell tp"><b id="cTP">0</b>caught</div><div class="cell fp"><b id="cFP">0</b>false alarm</div>
+   <div class="hd">No alert</div><div class="cell fn"><b id="cFN">0</b>missed</div><div class="cell tn"><b id="cTN">0</b>correctly quiet</div>
+  </div>
+  <div style="flex:1;padding-top:44px">
+   <div style="font-size:16px">Precision: of the alerts, how many are real</div><div class="gauge"><i id="gP" style="background:var(--amber)"></i></div><div class="big" style="font-size:30px" id="tP">0%</div>
+   <div style="font-size:16px;margin-top:12px">Recall: of the problems, how many we catch</div><div class="gauge"><i id="gR" style="background:var(--green)"></i></div><div class="big" style="font-size:30px" id="tR">0%</div>
+  </div>
+ </div>
+ <div style="margin-top:16px;font-size:17px">Alerts per hour: <b id="kval">20</b> <span class="mute">(random forest, test weeks 7–8)</span><input type="range" id="kslider" min="0" max="13" value="5"></div>
+ <div class="mute" style="font-size:15px" id="b2line"></div>
+</div></div>
+<aside class="notes">
+<div class="script"><h4>Script · Marcuz · 0:50</h4><p class="cue">Cue: "Thanks Joanna. How do you score this fairly?"</p><p>Thanks Joanna. How do you score this fairly? Accuracy does not work: only about 4% of hours are problems, so a model that always says "no problem" is 95.7% accurate and completely useless.</p><p>Our main metric is PR-AUC: how well a model ranks real problems above the rest. Random guessing scores 0.043. We also use the planner's view: if you check the top 20 stations each hour, how many alerts are real, that is precision, and how many problems do you catch, that is recall. This matrix shows the random forest on the test weeks: at 20 alerts per hour it catches about one problem in three, and about one alert in five is real. More alerts catch more, but most are false alarms.</p></div>
+<h4>What's really going on</h4><ul><li><b>PR-AUC = average precision</b>: area under the precision–recall curve. For rare outcomes it is more informative than ROC-AUC (Saito &amp; Rehmsmeier, 2015).</li><li>Chance PR-AUC = the problem rate (0.043 on test).</li><li>At budget 20: TP 1,375, FP 5,345, FN 2,951, TN 91,129 → precision 20.5%, recall 31.8%.</li><li><b>Brier score</b> = mean squared error of the probabilities (lower = better calibrated).</li><li>Ties in scores broken by one fixed random shuffle (seed 42510).</li></ul>
+<h4>Numbers to remember</h4><ul class="nums"><li>Always-no accuracy: 95.7%</li><li>Chance PR-AUC: 0.043</li><li>Forest @20: precision 0.205, recall 0.318</li></ul>
+<h4>Likely questions</h4><dl><dt>Why 20 alerts per hour?</dt><dd>A planner can realistically look at a short list each hour. It was fixed in the frozen plan. Error analysis shows 20 is too few at peaks.</dd></dl>
+<div class="trap">Demo tip: drag the slider live (e.g. to 60 and back to 20). It shows the trade-off in 5 seconds.</div>
+</aside></section>
+
+<!-- 11 VALIDATION -->
+<section class="slide" data-speaker="M" data-time="30" data-title="Validation + one honest change" data-anim="valbars">
+<div class="kicker">Validation week 6</div>
+<h2>One change after validation, and we report it</h2>
+<p class="lead">With the first 16 features, both models were clearly below the historical rate. We added the 4 station-history features once, then stopped tuning on week 6.</p>
+<svg id="valsvg" width="1136" height="330"></svg>
+<div style="font-size:16px"><span class="lg"><i style="background:var(--grey)"></i>16 features (first try)</span><span class="lg"><i style="background:var(--blue)"></i>20 features (final)</span><span class="lg"><i style="background:var(--teal)"></i>Baseline 2 (historical rate)</span></div>
+<aside class="notes">
+<div class="script"><h4>Script · Marcuz · 0:30</h4><p class="cue">Cue: "On validation, something went wrong first."</p><p>On the validation week, our first feature set lost to the simple historical rate: 0.35 for the lasso and 0.44 for the forest, against 0.49. We added four station-history features, once, and both models moved up to about 0.47 and 0.48. We report this because it means week 6 helped choose features. That is exactly why the separate test weeks matter.</p></div>
+<h4>What's really going on</h4><ul><li>This is a mild form of using validation to select features, so validation scores are slightly optimistic. The test weeks were untouched, so test scores are clean.</li><li>Validation PR-AUC (week 6): B1 0.206, B2 0.494, lasso 0.470, forest 0.484, lasso+weather 0.470, forest+weather 0.494.</li></ul>
+<h4>Likely questions</h4><dl><dt>Isn't that cheating?</dt><dd>Only if hidden. We changed features once, disclosed it, and froze the plan before the test weeks, which were scored once.</dd></dl>
+</aside></section>
+
+<!-- 12 TEST -->
+<section class="slide" data-speaker="M" data-time="45" data-title="Test results" data-anim="testbars">
+<div class="kicker">Test weeks 7–8 · scored once</div>
+<h2>The forest ranks best, but only just</h2>
+<p class="lead">PR-AUC with 95% day-bootstrap intervals. 4,326 problem hours among 100,800 station-hours.</p>
+<svg id="testsvg" width="1136" height="400"></svg>
+<aside class="notes">
+<div class="script"><h4>Script · Marcuz · 0:45</h4><p class="cue">Cue: "Here are the final test results."</p><p>Here are the final test results, scored once. Every model is far above chance, which is 0.043, and far above copying last week. The random forest without weather is the best at 0.521, just ahead of the historical rate at 0.508. The lasso is slightly below it at 0.483. And look at the intervals: they overlap a lot. So is the forest really better? Next slide.</p></div>
+<h4>What's really going on</h4><ul><li>Test PR-AUC: B1 0.175, B2 0.508, lasso 0.483, forest 0.521, lasso+weather 0.485, forest+weather 0.517.</li><li>The forest also has the lowest Brier score (0.0282 vs 0.0284 for B2), but that gap is also within noise (interval −0.0016 to +0.0014).</li><li>Intervals are wide because they resample <b>days</b> (only 14 test days), and days differ a lot (weekday vs weekend).</li></ul>
+<h4>Numbers to remember</h4><ul class="nums"><li>Forest 0.521 [0.402, 0.594]</li><li>Baseline 2 0.508 [0.407, 0.578]</li><li>Lasso 0.483</li><li>Baseline 1 0.175</li><li>Chance 0.043</li></ul>
+</aside></section>
+
+<!-- 13 BOOTSTRAP -->
+<section class="slide" data-speaker="M" data-time="40" data-title="Is the forest really better?" data-anim="waffle">
+<div class="kicker">Uncertainty</div>
+<h2>Is the forest really better? Not clearly.</h2>
+<p class="lead">1,000 bootstrap resamples of the 14 test days (each day kept whole). Forest minus Baseline 2, paired on the same days.</p>
+<div class="row">
+<div class="col"><svg id="cisvg" width="600" height="250"></svg>
+<div class="card fadein" id="recalldiff" style="font-size:17px;margin-top:6px">At 20 alerts per hour: recall difference <b>−0.001</b> (−0.010 to +0.009). <b>A tie.</b></div></div>
+<div style="width:420px"><div class="waffle" id="waffle"></div><div style="font-size:19px;margin-top:14px">Forest ahead in <b class="blue" id="wcount">0</b> of 100 resamples</div></div>
+</div>
+<aside class="notes">
+<div class="script"><h4>Script · Marcuz · 0:40</h4><p class="cue">Cue: "To check, we resampled the test days."</p><p>To check, we resampled the 14 test days a thousand times, keeping each day whole, and compared the forest with the historical rate on the same days. The forest is ahead by 0.013, but the 95% interval runs from minus 0.019 to plus 0.041: it includes zero. The forest wins in 77% of resamples, which is a lean, not proof. And at the planner's budget of 20 alerts, they are level: they catch the same share, within noise.</p></div>
+<h4>What's really going on</h4><ul><li><b>Why resample days, not hours?</b> Hours within a day are related (same weather, same events). Resampling single hours would pretend we have 100,800 independent points and make intervals too narrow.</li><li><b>Paired</b>: both models are scored on the same resampled days, so day-to-day difficulty cancels out.</li><li>"Includes zero" = we cannot rule out that the true difference is zero or negative.</li><li>Lasso vs B2: −0.024 (−0.070 to +0.013).</li></ul>
+<h4>Likely questions</h4><dl><dt>So is the forest useless?</dt><dd>Not useless: it is at least as good as the simple rule, and it did better on the one holiday. But every gain over the simple rule is within noise.</dd><dt>What does 77% mean?</dt><dd>In 77% of resampled test sets the forest's PR-AUC was higher. It is not a p-value, just a summary of the bootstrap.</dd></dl>
+<div class="trap">Say "not clearly better", never "significantly better".</div>
+</aside></section>
+
+<!-- 14 GROUPS -->
+<section class="slide" data-speaker="M" data-time="30" data-title="Weather, groups, sensitivity" data-anim="groups">
+<div class="kicker">Checks declared in the frozen plan</div>
+<h2>Weather didn't help; weekends are hard; the ranking holds</h2>
+<svg id="grpsvg" width="1136" height="340"></svg>
+<div class="card pop" style="--d:1.6;font-size:17px;margin-top:8px">Sensitivity: thresholds |net flow| ≥ 10 / 15 / 18 → forest <b>0.523 / 0.521 / 0.516</b>, Baseline 2 <b>0.510 / 0.508 / 0.512</b>. Same order every time; the forest's lead shrinks at 18.</div>
+<aside class="notes">
+<div class="script"><h4>Script · Marcuz · 0:30</h4><p class="cue">Cue: "Three quick checks."</p><p>Three quick checks. Weather observed three hours earlier did not help: the forest scored 0.517 with weather and 0.521 without. Weekends and the holiday are much harder than weekdays, because problems there are rare and irregular. And if we change the problem threshold to 10 or 18, the order of the models stays the same. Anderson will now show where the model goes wrong.</p></div>
+<h4>What's really going on</h4><ul><li>Weather added ~0.01 for the forest on validation but nothing on test: we read the validation gain as noise.</li><li>Weekday forest 0.589 vs weekend/holiday 0.072. Peak hours (07–09, 16–19) 0.593 vs other 0.277. Week 8 easier than week 7 (0.567 vs 0.469).</li><li>Threshold 18 = top 3% of training hours; 10 = top 10%.</li></ul>
+<h4>Likely questions</h4><dl><dt>Why wouldn't rain matter?</dt><dd>Rain probably matters for total demand, but once the model knows the hour, station history and recent flows (which already reflect the weather), weather 3 h earlier adds little. Also one weather point for the whole city.</dd></dl>
+</aside></section>
+
+<!-- 15 GRID -->
+<section class="slide" data-speaker="A" data-time="50" data-title="Inside one day" data-anim="grid">
+<div class="kicker">Error analysis · a real day</div>
+<h2>Watch the forest work through one day</h2>
+<div class="phase" style="margin:6px 0 10px"><button data-ph="1">1 · Risk</button><button data-ph="2">2 · Real problems</button><button data-ph="3">3 · Top-20 alerts</button>
+<span id="gmlegend" style="margin-left:18px"></span></div>
+<div class="gm" id="gm"></div>
+<div class="mute" style="font-size:14px;margin-top:6px"><span id="gmdate"></span> · the 24 stations with most test-week problem hours · columns = hour of day 0–23 · alerts are chosen across all 300 stations</div>
+<aside class="notes">
+<div class="script"><h4>Script · Anderson · 0:50</h4><p class="cue">Cue: "Thanks Marcuz. Let's look inside one real day."</p><p>Thanks Marcuz. Let's look inside one real day, Wednesday 15 October. Each row is a station, each column an hour. First, the forest's risk: you can see it lights up the morning and evening peaks. Second, the real problems, outlined in red. Third, what happens with 20 alerts per hour: green is caught, red is missed, amber is a false alarm.</p><p>Notice the peaks: at rush hour many stations have a problem at the same time. In 59 of the 336 test hours more than 20 stations had a problem, so even a perfect model cannot catch them all with 20 alerts.</p></div>
+<h4>What's really going on</h4><ul><li>This grid is real data from test_predictions.parquet (forest, no weather).</li><li>Click the phase buttons to replay; it also auto-plays.</li><li>On this day, for these 24 stations: 75 caught, 38 missed, 83 false alarms. These are the stations with the most problems, which tend to repeat, so the catch rate here (66%) is higher than the 32% overall. Do not quote 66% as the model's recall.</li><li>Budget ceiling: in 59 of the 336 test hours more than 20 stations had a problem, so a perfect ranking could catch at most 58% of problem hours; the forest catches 32%.</li></ul>
+<div class="trap">Let the animation play, point at the 8 am column, then click "3" if needed. Don't rush this slide; it is the most visual one.</div>
+</aside></section>
+
+<!-- 16 RECALL BY HOUR + MISSES -->
+<section class="slide" data-speaker="A" data-time="40" data-title="What the model misses" data-anim="misses">
+<div class="kicker">Error analysis</div>
+<h2>It finds repeat problems; new ones are hard</h2>
+<div class="row" style="margin-top:20px;align-items:center">
+<div class="col" style="text-align:center"><svg class="ring" viewBox="0 0 190 190"><circle class="bg" cx="95" cy="95" r="80"/><circle class="fg" id="ring1" cx="95" cy="95" r="80" stroke="var(--green)"/><text x="95" y="105" text-anchor="middle" font-size="40" font-weight="800" fill="currentColor">58%</text></svg><div style="font-size:18px"><b>caught</b> when it was also a problem a week earlier</div></div>
+<div class="col" style="text-align:center"><svg class="ring" viewBox="0 0 190 190"><circle class="bg" cx="95" cy="95" r="80"/><circle class="fg" id="ring2" cx="95" cy="95" r="80" stroke="var(--red)"/><text x="95" y="105" text-anchor="middle" font-size="40" font-weight="800" fill="currentColor">16%</text></svg><div style="font-size:18px"><b>caught</b> when it was <b>new</b><br><span class="mute">63% of all problem hours are new</span></div></div>
+<div style="width:390px;font-size:17px">
+<div class="card pop" style="--d:1.2">📏 Small problems are hard: recall <b>21%</b> at |net flow| 15–19, <b>68%</b> at 30+</div>
+<div class="card pop" style="--d:1.5;margin-top:10px">🎉 Columbus Day: forest <b>40%</b> vs Baseline 2 <b>16%</b> <span class="mute">(one day, 45 problem hours)</span></div>
+<div class="card pop" style="--d:1.8;margin-top:10px">🚨 60% of false alarms had |net flow| below 5</div>
+</div></div>
+<div class="card pop" style="--d:2.2;margin-top:22px;font-size:18px">The model learns each station's usual rhythm. It cannot see one-off events: a game, a closure, a sudden crowd.</div>
+<aside class="notes">
+<div class="script"><h4>Script · Anderson · 0:40</h4><p class="cue">Cue: "So what does it miss?"</p><p>So what does it miss? When a station-hour was also a problem a week earlier, the forest catches 58% of them. When it is new, it catches only 16%, and new problems are 63% of all problem hours. Small imbalances just over the threshold are hard too. On the one holiday, Columbus Day, the forest caught 40% against 16% for the historical rate, which treats the holiday like a normal weekend. That is only one day, so it is a hint, not proof. In short: the model learns rhythm, but it cannot see events.</p></div>
+<h4>What's really going on</h4><ul><li>Repeat vs new split uses Baseline 1's flag (problem 168 h earlier). B2 catches 52% of repeat, 20% of new: on new problems the simple rule is actually slightly better. Neither model can see what makes a new problem.</li><li>Columbus Day is one day with 45 problem hours, so say "a hint", not "proof".</li><li>Weekends recall 25% vs weekdays 33%. Rain 3 h earlier: 35% vs 31% dry (little difference).</li><li>Misses are spread: the 10 stations with most misses hold only 9% of them.</li></ul>
+<h4>Numbers to remember</h4><ul class="nums"><li>Repeat 58% · new 16% · new = 63% of problems</li><li>Columbus Day 40% vs 16%</li><li>Ceiling at 20 alerts: max 58%, forest 32%</li></ul>
+</aside></section>
+
+<!-- 17 TAKEAWAYS -->
+<section class="slide" data-speaker="A" data-time="30" data-title="Takeaways">
+<div class="kicker">So what?</div>
+<h2>What we'd tell a Citi Bike planner</h2>
+<div class="row" style="margin-top:26px">
+<div class="mcard pop" style="--d:.1;min-height:250px"><div style="font-size:46px">📊</div><h3>Start simple</h3><p>The historical rate by station, hour and day type gives nearly all the benefit. The forest is at best slightly better; the one holiday suggests it may help on unusual days.</p></div>
+<div class="mcard pop" style="--d:.5;min-height:250px"><div style="font-size:46px">⏰</div><h3>Let the budget follow demand</h3><p>20 alerts per hour is far too few at 8 am and 5 pm and too many at night.</p></div>
+<div class="mcard pop" style="--d:.9;min-height:250px"><div style="font-size:46px">📡</div><h3>Add new information</h3><p>New problems need data trips don't contain: event calendars, closures, live dock counts. Not a bigger model.</p></div>
+</div>
+<div class="mute pop" style="--d:1.3;font-size:16px;margin-top:20px">Limits: 8 autumn weeks · 300 busiest stations · net flow ≠ actual empty/full dock · one city-wide weather point · one disclosed feature change after validation.</div>
+<aside class="notes">
+<div class="script"><h4>Script · Anderson · 0:30</h4><p class="cue">Cue: "So what would we tell a planner?"</p><p>So what would we tell a planner? First, start simple: the historical rate gives almost all the benefit. Second, let the alert budget follow demand: more at the peaks, fewer at night. Third, to catch new problems you need new information, like event calendars and live dock counts, not a bigger model. Our limits: eight autumn weeks, the 300 busiest stations, and net flow is a proxy for an empty or full dock. Thank you; we're happy to take questions.</p></div>
+<h4>What's really going on</h4><p>A "negative" result (complex model ≈ simple baseline) is still a real finding. Say it with confidence: it tells an operator where <b>not</b> to spend effort.</p>
+</aside></section>
+
+<!-- 18 THANKS -->
+<section class="slide" data-speaker="A" data-time="5" data-title="Thank you / Q&amp;A">
+<div style="margin-top:120px;text-align:center">
+<div class="kicker">Thank you</div>
+<h1>Questions?</h1>
+<p class="lead" style="margin:16px auto">Code, data pipeline and results: <b class="blue">github.com/andersonhoang/citibike-problem-hours</b></p>
+<p style="font-size:18px"><span class="chip sp-A">Anderson Hoang</span> <span class="chip sp-J">Joanna Chen</span> <span class="chip sp-M">Marcuz Duong</span></p>
+<p class="mute" style="font-size:14px;margin-top:40px">Data: Citi Bike System Data (Aug–Oct 2025) · Open-Meteo (CC BY 4.0). AI tools used are disclosed in AI_USE.md.</p>
+</div>
+<div class="road" style="bottom:90px"></div><svg class="rider" style="bottom:93px"><use href="#bike"/></svg><svg class="rider r2" style="bottom:93px"><use href="#bike"/></svg>
+<aside class="notes"><h4>Q&amp;A routing</h4><ul><li>Data, pipeline, leakage, error analysis → <b>Anderson</b></li><li>Split, features, baselines, weather, patterns → <b>Joanna</b></li><li>Metrics, models, tuning, test, bootstrap → <b>Marcuz</b></li></ul><p>Whoever is asked can say "Good question, Joanna worked on that" and hand over. See the Q&amp;A bank slides next.</p></aside>
+</section>
+
+<!-- LEARNING: QA BANK -->
+<section class="slide learn-only" data-speaker="X" data-time="0" data-title="Q&amp;A bank 1">
+<div class="kicker">Learning deck · Q&amp;A practice (click to reveal)</div>
+<h2 style="font-size:28px">Likely questions, part 1</h2>
+<div class="row" style="gap:18px"><div class="col">
+<details><summary>Q1. Why PR-AUC and not accuracy or ROC-AUC? <span class="chip sp-M">M</span></summary><p>Only ~4% of hours are problems. Always saying "no" gives 95.7% accuracy. ROC-AUC counts true negatives, which are plentiful, so it looks good even for weak models. PR-AUC focuses on how well real problems are ranked at the top.</p></details>
+<details><summary>Q2. How do you know there is no leakage? <span class="chip sp-A">A</span></summary><p>Every feature uses data up to H−3. We ran a leakage test: change one hour to extreme values, recompute; no feature changed for any hour before that hour + 3.</p></details>
+<details><summary>Q3. Why a time split, not random? <span class="chip sp-J">J</span></summary><p>Random splits put neighbouring hours on both sides, which inflates scores. In real use you always predict the future from the past.</p></details>
+<details><summary>Q4. Did you tune on the test set? <span class="chip sp-M">M</span></summary><p>No. Tuning was W1–4 → W5. The plan was frozen and tagged in git before W7–8 were read, then they were scored once. We disclose one feature change made after seeing validation (W6).</p></details>
+<details><summary>Q5. Why is the bootstrap by day? <span class="chip sp-M">M</span></summary><p>Hours in the same day share weather and events, so they are not independent. Resampling whole days keeps that structure and gives honest, wider intervals.</p></details>
+</div><div class="col">
+<details><summary>Q6. So the forest is not better? <span class="chip sp-M">M</span></summary><p>It is slightly ahead in PR-AUC (+0.013) and Brier score, but both intervals include zero (PR-AUC −0.019 to +0.041), and recall at 20 alerts is level. "Not clearly better."</p></details>
+<details><summary>Q7. Why did weather not help? <span class="chip sp-J">J</span></summary><p>Weather is observed 3 h earlier at one point for the city. Hour, station history and recent flows already capture most of what weather does to demand.</p></details>
+<details><summary>Q8. Why threshold 15? <span class="chip sp-A">A</span></summary><p>95th percentile of |net flow| in training weeks. We tested 10 and 18; model order stayed the same.</p></details>
+<details><summary>Q9. Is net flow the same as an empty dock? <span class="chip sp-A">A</span></summary><p>No. We do not observe dock capacity or starting bikes. Net flow measures imbalance; it is a proxy. This is a stated limitation.</p></details>
+<details><summary>Q10. Why 20 alerts per hour? <span class="chip sp-M">M</span></summary><p>A realistic short list for a planner, fixed in the frozen plan. Error analysis shows it is too few at peaks (59 of 336 test hours had more than 20 problems).</p></details>
+</div></div>
+<aside class="notes"><h4>How to practise</h4><p>One person reads the question, the named owner answers in under 20 seconds, then click to check. Swap owners on a second round so everyone can cover for each other.</p></aside>
+</section>
+
+<section class="slide learn-only" data-speaker="X" data-time="0" data-title="Q&amp;A bank 2">
+<div class="kicker">Learning deck · Q&amp;A practice (click to reveal)</div>
+<h2 style="font-size:28px">Likely questions, part 2 + glossary</h2>
+<div class="row" style="gap:18px"><div class="col">
+<details><summary>Q11. Why only the 300 busiest stations? <span class="chip sp-A">A</span></summary><p>That's where problems and trucks are. Chosen from training weeks only, among stations active all 35 days. Results may differ for quiet stations.</p></details>
+<details><summary>Q12. What would you do with more time? <span class="chip sp-A">A</span></summary><p>Add event calendars, closures and live dock data; let the alert budget follow demand; test other seasons.</p></details>
+<details><summary>Q13. What does the lasso actually do? <span class="chip sp-J">J</span></summary><p>Logistic regression with an L1 penalty; it shrinks weak feature weights to exactly zero. C = 0.1 chosen on W1–4 → W5; 42 non-zero coefficients after one-hot encoding.</p></details>
+<details><summary>Q14. Why does the forest do well on the holiday? <span class="chip sp-M">M</span></summary><p>Our best guess (not tested): it uses recent flows and the holiday flag, so it adapts within the day. Baseline 2 treats the holiday as an ordinary weekend day.</p></details>
+<details><summary>Q15. How was AI used? <span class="chip sp-A">A</span></summary><p>Planning: Claude chat (Anderson). Code: Claude Code (Anderson, Joanna) and Antigravity (Marcuz); every script was run and checked by us. Report: first draft by Claude Code; Sections 3–5 rewritten by us in our own words; the Abstract and Sections 1, 2, 6 and 7 stay AI-drafted and are disclosed. Slides also built with Claude Code. Everything is logged in AI_USE.md.</p></details>
+</div><div class="col card" style="font-size:15px;line-height:1.55">
+<b>Glossary</b><br>
+<b>Station-hour</b>: one station in one calendar hour (one row).<br>
+<b>Net flow</b>: arrivals − departures.<br>
+<b>Problem hour</b>: |net flow| ≥ 15.<br>
+<b>Leakage</b>: using info not available at prediction time.<br>
+<b>Precision</b>: real problems ÷ alerts.<br>
+<b>Recall</b>: caught problems ÷ all problems.<br>
+<b>PR-AUC</b>: average precision across all cut-offs; chance = problem rate.<br>
+<b>Brier score</b>: mean squared error of predicted probabilities.<br>
+<b>Bootstrap</b>: resample the data many times to see how much a score could vary.<br>
+<b>Calibration</b>: when the model says 20%, it happens ~20% of the time.
+</div></div>
+<aside class="notes"><h4>Final reminders</h4><ul><li>Prediction, not causation.</li><li>"Not clearly better", not "significantly better".</li><li>3 hours ahead, not next hour.</li><li>Test weeks scored once, after the plan freeze.</li></ul></aside>
+</section>
+
+</div></div>
+<div id="panel"><div id="panelin"></div></div>
+</div>
+<div id="hud"><span id="spk"></span><span id="cnt"></span><span id="timerbox"></span><button id="bD" title="Dark mode (D)">◐</button><button id="bF" title="Full screen (F)">⛶</button><button id="bP" class="learnbtn" title="Practice mode (P)">Practice</button><button id="bT" class="learnbtn" title="Timer (T)">Timer</button></div>
+
+<script>
+const MODE='learn';
+const DATA={"hourly_weekday": [0.1, 0.0, 0.0, 0.0, 0.0, 1.0, 5.3, 16.1, 29.5, 16.4, 3.4, 1.6, 1.2, 1.3, 2.3, 3.8, 11.9, 25.2, 18.3, 8.7, 4.6, 2.7, 1.9, 0.8], "hourly_weekend": [1.2, 0.7, 0.4, 0.0, 0.0, 0.0, 0.5, 0.4, 1.3, 2.6, 4.3, 4.4, 4.3, 4.3, 4.3, 3.3, 3.8, 4.1, 3.6, 4.5, 1.5, 1.1, 1.1, 0.7], "pr": {"rf_no_weather": [[1.0, 0.043], [1.0, 0.052], [1.0, 0.053], [1.0, 0.054], [0.999, 0.055], [0.999, 0.056], [0.998, 0.056], [0.998, 0.057], [0.998, 0.058], [0.998, 0.059], [0.998, 0.06], [0.997, 0.06], [0.995, 0.061], [0.994, 0.062], [0.994, 0.063], [0.993, 0.064], [0.991, 0.065], [0.991, 0.066], [0.99, 0.067], [0.989, 0.068], [0.987, 0.069], [0.985, 0.07], [0.983, 0.071], [0.982, 0.072], [0.98, 0.074], [0.979, 0.075], [0.976, 0.076], [0.974, 0.077], [0.972, 0.079], [0.971, 0.08], [0.969, 0.082], [0.966, 0.083], [0.963, 0.085], [0.961, 0.087], [0.958, 0.088], [0.956, 0.09], [0.954, 0.092], [0.951, 0.094], [0.948, 0.096], [0.946, 0.098], [0.942, 0.1], [0.937, 0.102], [0.934, 0.105], [0.93, 0.107], [0.927, 0.11], [0.923, 0.113], [0.92, 0.116], [0.916, 0.119], [0.911, 0.122], [0.907, 0.126], [0.903, 0.129], [0.896, 0.133], [0.891, 0.137], [0.885, 0.141], [0.88, 0.146], [0.873, 0.151], [0.868, 0.157], [0.858, 0.162], [0.85, 0.168], [0.84, 0.175], [0.83, 0.182], [0.822, 0.19], [0.812, 0.198], [0.804, 0.209], [0.791, 0.219], [0.77, 0.229], [0.752, 0.24], [0.736, 0.255], [0.719, 0.272], [0.698, 0.29], [0.678, 0.313], [0.65, 0.338], [0.621, 0.369], [0.587, 0.407], [0.548, 0.455], [0.497, 0.516], [0.432, 0.598], [0.34, 0.706], [0.201, 0.836], [0.0, 1.0]], "baseline2_hist_rate": [[1.0, 0.043], [0.875, 0.141], [0.827, 0.181], [0.784, 0.206], [0.752, 0.26], [0.713, 0.292], [0.684, 0.316], [0.667, 0.35], [0.636, 0.374], [0.61, 0.403], [0.602, 0.423], [0.564, 0.454], [0.542, 0.477], [0.536, 0.491], [0.506, 0.521], [0.485, 0.549], [0.465, 0.57], [0.462, 0.582], [0.445, 0.609], [0.419, 0.637], [0.416, 0.647], [0.383, 0.679], [0.365, 0.689], [0.364, 0.691], [0.342, 0.711], [0.322, 0.73], [0.321, 0.731], [0.289, 0.764], [0.256, 0.79], [0.225, 0.808], [0.201, 0.834], [0.181, 0.852], [0.153, 0.877], [0.125, 0.897], [0.102, 0.905], [0.077, 0.925], [0.053, 0.951], [0.026, 0.966], [0.0, 1.0]], "lasso_no_weather": [[1.0, 0.043], [1.0, 0.043], [1.0, 0.044], [1.0, 0.045], [1.0, 0.045], [1.0, 0.046], [1.0, 0.046], [1.0, 0.047], [1.0, 0.048], [0.999, 0.048], [0.999, 0.049], [0.998, 0.05], [0.998, 0.051], [0.997, 0.051], [0.997, 0.052], [0.996, 0.053], [0.996, 0.054], [0.995, 0.055], [0.994, 0.055], [0.993, 0.056], [0.993, 0.057], [0.992, 0.058], [0.991, 0.059], [0.988, 0.06], [0.985, 0.061], [0.985, 0.062], [0.983, 0.063], [0.979, 0.064], [0.976, 0.065], [0.973, 0.066], [0.968, 0.067], [0.963, 0.068], [0.959, 0.069], [0.957, 0.071], [0.953, 0.072], [0.949, 0.074], [0.946, 0.075], [0.943, 0.076], [0.939, 0.078], [0.937, 0.08], [0.934, 0.082], [0.931, 0.084], [0.928, 0.085], [0.922, 0.087], [0.919, 0.089], [0.916, 0.092], [0.912, 0.094], [0.909, 0.097], [0.905, 0.1], [0.9, 0.102], [0.896, 0.105], [0.892, 0.109], [0.887, 0.112], [0.883, 0.116], [0.876, 0.12], [0.872, 0.124], [0.867, 0.129], [0.86, 0.134], [0.855, 0.139], [0.848, 0.145], [0.841, 0.151], [0.833, 0.158], [0.824, 0.166], [0.814, 0.174], [0.805, 0.183], [0.795, 0.194], [0.781, 0.205], [0.767, 0.218], [0.749, 0.233], [0.73, 0.249], [0.706, 0.268], [0.682, 0.291], [0.651, 0.317], [0.616, 0.35], [0.573, 0.391], [0.519, 0.443], [0.455, 0.518], [0.359, 0.613], [0.222, 0.758], [0.0, 1.0]], "baseline1_last_week": [[1.0, 0.043], [0.371, 0.399], [0.0, 1.0]]}, "sweep_rf": [{"k": 1, "tp": 128, "fp": 208, "fn": 4198, "tn": 96266}, {"k": 2, "tp": 237, "fp": 435, "fn": 4089, "tn": 96039}, {"k": 5, "tp": 514, "fp": 1166, "fn": 3812, "tn": 95308}, {"k": 10, "tp": 851, "fp": 2509, "fn": 3475, "tn": 93965}, {"k": 15, "tp": 1122, "fp": 3918, "fn": 3204, "tn": 92556}, {"k": 20, "tp": 1375, "fp": 5345, "fn": 2951, "tn": 91129}, {"k": 30, "tp": 1765, "fp": 8315, "fn": 2561, "tn": 88159}, {"k": 40, "tp": 2097, "fp": 11343, "fn": 2229, "tn": 85131}, {"k": 60, "tp": 2611, "fp": 17549, "fn": 1715, "tn": 78925}, {"k": 80, "tp": 2980, "fp": 23900, "fn": 1346, "tn": 72574}, {"k": 100, "tp": 3264, "fp": 30336, "fn": 1062, "tn": 66138}, {"k": 150, "tp": 3731, "fp": 46669, "fn": 595, "tn": 49805}, {"k": 200, "tp": 4027, "fp": 63173, "fn": 299, "tn": 33301}, {"k": 300, "tp": 4326, "fp": 96474, "fn": 0, "tn": 0}], "sweep_b2": [{"k": 1, "tp": 127, "fp": 209, "fn": 4199, "tn": 96265}, {"k": 2, "tp": 235, "fp": 437, "fn": 4091, "tn": 96037}, {"k": 5, "tp": 511, "fp": 1169, "fn": 3815, "tn": 95305}, {"k": 10, "tp": 852, "fp": 2508, "fn": 3474, "tn": 93966}, {"k": 15, "tp": 1135, "fp": 3905, "fn": 3191, "tn": 92569}, {"k": 20, "tp": 1379, "fp": 5341, "fn": 2947, "tn": 91133}, {"k": 30, "tp": 1780, "fp": 8300, "fn": 2546, "tn": 88174}, {"k": 40, "tp": 2112, "fp": 11328, "fn": 2214, "tn": 85146}, {"k": 60, "tp": 2619, "fp": 17541, "fn": 1707, "tn": 78933}, {"k": 80, "tp": 2980, "fp": 23900, "fn": 1346, "tn": 72574}, {"k": 100, "tp": 3234, "fp": 30366, "fn": 1092, "tn": 66108}, {"k": 150, "tp": 3657, "fp": 46743, "fn": 669, "tn": 49731}, {"k": 200, "tp": 3935, "fp": 63265, "fn": 391, "tn": 33209}, {"k": 300, "tp": 4326, "fp": 96474, "fn": 0, "tn": 0}], "grid_date": "Wed 15 Oct 2025", "grid": [{"name": "3 Ave & E 82 St", "y": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0], "risk": [0.003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.025, 0.376, 0.68, 0.159, 0.12, 0.146, 0.246, 0.267, 0.257, 0.302, 0.504, 0.585, 0.684, 0.326, 0.148, 0.153, 0.119, 0.059], "alert": [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "1 Ave & E 68 St", "y": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.019, 0.922, 0.609, 0.477, 0.555, 0.29, 0.057, 0.028, 0.025, 0.053, 0.063, 0.891, 0.936, 0.347, 0.091, 0.026, 0.002, 0.004, 0.001], "alert": [0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0]}, {"name": "9 Ave & W 33 St", "y": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.003, 0.0, 0.0, 0.252, 0.833, 0.863, 0.134, 0.061, 0.029, 0.066, 0.025, 0.104, 0.613, 0.633, 0.399, 0.026, 0.051, 0.012, 0.009, 0.003], "alert": [0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0]}, {"name": "W 43 St & 10 Ave", "y": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0], "risk": [0.008, 0.005, 0.0, 0.0, 0.0, 0.001, 0.5, 0.465, 0.769, 0.546, 0.038, 0.064, 0.008, 0.019, 0.007, 0.011, 0.207, 0.366, 0.533, 0.339, 0.051, 0.049, 0.049, 0.019], "alert": [0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0]}, {"name": "Broadway & W 25 St", "y": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.088, 0.037, 0.504, 0.778, 0.174, 0.016, 0.014, 0.076, 0.029, 0.247, 0.369, 0.896, 0.092, 0.074, 0.043, 0.02, 0.009, 0.012], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0]}, {"name": "West St & Chambers St", "y": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0], "risk": [0.001, 0.001, 0.001, 0.0, 0.001, 0.0, 0.007, 0.581, 0.516, 0.082, 0.021, 0.096, 0.062, 0.012, 0.087, 0.106, 0.119, 0.621, 0.219, 0.023, 0.066, 0.028, 0.028, 0.007], "alert": [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0]}, {"name": "W 31 St & 7 Ave", "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0], "risk": [0.015, 0.006, 0.002, 0.0, 0.0, 0.013, 0.045, 0.003, 0.033, 0.036, 0.009, 0.022, 0.018, 0.016, 0.584, 0.463, 0.678, 0.069, 0.218, 0.383, 0.046, 0.348, 0.084, 0.02], "alert": [1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0]}, {"name": "8 Ave & W 31 St", "y": [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0], "risk": [0.076, 0.004, 0.001, 0.0, 0.0, 0.006, 0.099, 0.115, 0.063, 0.043, 0.019, 0.014, 0.045, 0.03, 0.122, 0.512, 0.545, 0.262, 0.075, 0.133, 0.043, 0.111, 0.127, 0.091], "alert": [1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1]}, {"name": "W 41 St & 8 Ave", "y": [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], "risk": [0.004, 0.002, 0.0, 0.0, 0.0, 0.831, 0.908, 0.03, 0.007, 0.023, 0.004, 0.007, 0.104, 0.082, 0.696, 0.552, 0.76, 0.442, 0.195, 0.164, 0.048, 0.079, 0.013, 0.01], "alert": [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0]}, {"name": "Broadway & W 48 St", "y": [0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.394, 0.827, 0.238, 0.07, 0.009, 0.017, 0.013, 0.006, 0.004, 0.068, 0.445, 0.547, 0.088, 0.062, 0.013, 0.003, 0.006, 0.001], "alert": [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]}, {"name": "Broadway & E 19 St", "y": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0], "risk": [0.001, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.013, 0.219, 0.485, 0.085, 0.04, 0.036, 0.015, 0.028, 0.016, 0.091, 0.705, 0.465, 0.267, 0.018, 0.01, 0.011, 0.024], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0]}, {"name": "Greenwich St & W Houston St", "y": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0], "risk": [0.004, 0.002, 0.001, 0.002, 0.001, 0.003, 0.044, 0.056, 0.462, 0.807, 0.023, 0.029, 0.047, 0.019, 0.021, 0.116, 0.658, 0.451, 0.043, 0.012, 0.174, 0.01, 0.242, 0.031], "alert": [0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1]}, {"name": "E 40 St & Park Ave", "y": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.075, 0.641, 0.132, 0.087, 0.008, 0.028, 0.009, 0.007, 0.064, 0.155, 0.645, 0.789, 0.083, 0.009, 0.006, 0.001, 0.002], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0]}, {"name": "E 24 St & Park Ave S", "y": [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.001, 0.008, 0.499, 0.594, 0.092, 0.109, 0.028, 0.026, 0.017, 0.002, 0.007, 0.021, 0.491, 0.332, 0.065, 0.048, 0.012, 0.003, 0.0, 0.0], "alert": [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]}, {"name": "W 21 St & 6 Ave", "y": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], "risk": [0.004, 0.0, 0.0, 0.0, 0.0, 0.004, 0.004, 0.012, 0.434, 0.643, 0.024, 0.036, 0.043, 0.085, 0.042, 0.114, 0.078, 0.548, 0.405, 0.098, 0.03, 0.043, 0.01, 0.028], "alert": [0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1]}, {"name": "North Moore St & Greenwich St", "y": [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.912, 0.94, 0.549, 0.016, 0.008, 0.015, 0.004, 0.01, 0.012, 0.069, 0.956, 0.655, 0.015, 0.018, 0.017, 0.075, 0.007, 0.003], "alert": [0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0]}, {"name": "E 10 St & Ave A", "y": [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0], "risk": [0.051, 0.0, 0.001, 0.001, 0.0, 0.0, 0.025, 0.094, 0.465, 0.649, 0.037, 0.007, 0.006, 0.001, 0.016, 0.008, 0.017, 0.343, 0.125, 0.044, 0.353, 0.034, 0.037, 0.014], "alert": [1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]}, {"name": "Broadway & W 29 St", "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.008, 0.015, 0.148, 0.646, 0.028, 0.099, 0.009, 0.03, 0.046, 0.08, 0.062, 0.749, 0.049, 0.143, 0.143, 0.035, 0.005, 0.003], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0]}, {"name": "Central Park S & 6 Ave", "y": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.077, 0.556, 0.037, 0.022, 0.046, 0.034, 0.014, 0.026, 0.063, 0.043, 0.322, 0.342, 0.062, 0.021, 0.006, 0.063, 0.002], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0]}, {"name": "E 2 St & Ave B", "y": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], "risk": [0.004, 0.0, 0.0, 0.0, 0.0, 0.0, 0.039, 0.183, 0.489, 0.468, 0.008, 0.037, 0.007, 0.006, 0.005, 0.01, 0.028, 0.039, 0.394, 0.357, 0.239, 0.053, 0.021, 0.008], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0]}, {"name": "E 58 St & Madison Ave", "y": [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.003, 0.361, 0.438, 0.503, 0.095, 0.004, 0.01, 0.004, 0.007, 0.003, 0.043, 0.825, 0.333, 0.067, 0.006, 0.002, 0.003, 0.001, 0.0], "alert": [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]}, {"name": "E 40 St & 5 Ave", "y": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.011, 0.036, 0.654, 0.646, 0.122, 0.011, 0.031, 0.092, 0.015, 0.06, 0.699, 0.804, 0.082, 0.063, 0.026, 0.004, 0.002, 0.002], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]}, {"name": "Schermerhorn St & Hoyt St", "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], "risk": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.003, 0.062, 0.023, 0.024, 0.007, 0.008, 0.012, 0.006, 0.012, 0.019, 0.024, 0.056, 0.031, 0.032, 0.037, 0.037, 0.02], "alert": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"name": "Lafayette St & E 8 St", "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], "risk": [0.009, 0.0, 0.0, 0.0, 0.0, 0.0, 0.071, 0.169, 0.221, 0.174, 0.381, 0.05, 0.052, 0.044, 0.033, 0.084, 0.198, 0.149, 0.243, 0.095, 0.301, 0.157, 0.059, 0.014], "alert": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0]}], "example_station": "3 Ave & E 82 St", "example_netflow": [-1, 0, 0, 0, -1, 0, -2, -4, -3, -2, -3, -5, -4, -2, -8, -5, -8, -7, -6, -8, -5, -4, -6, -1, -1, -1, 0, 0, 0, -2, -6, -20, -26, -9, -7, -10, -10, -11, -13, -16, -15, -19, -17, -15, -6, -7, -7, -3, 0, -1, 0, -1, 0, -3, -7, -19, -28, -29, -7, -10, -9, -4, -21, -17, -17, -26, -15, -12, -13, -8, -6, -3, -1, 0, -2, -1, 0, -2, -9, -12, -24, -21, -10, -9, -6, -15, -11, -16, -9, -14, -20, -10, -10, -15, 0, -2, 0, 0, 0, -1, -1, -2, -5, -16, -15, -20, -7, -10, -10, -13, -15, -27, -27, -20, -10, -8, -17, -11, -4, -6, -2, -1, -1, 0, -1, -1, -2, -3, -9, -15, -15, -14, -6, -17, -14, -18, -16, -7, -11, -10, 0, -3, -4, -2, -2, -1, -6, 0, -1, 0, -6, -4, -4, -8, -18, -13, -24, -15, -24, -22, -14, -12, -10, -6, -3, -6, -2, -2]};
+const NAMES={A:'Anderson',J:'Joanna',M:'Marcuz',X:'Team'};
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0,timers=[];
+const deck=document.getElementById('deck'),stage=document.getElementById('stagebox');
+if(MODE!=='learn')document.querySelectorAll('.learnbtn').forEach(b=>b.remove());
+function fit(){const s=Math.min(stage.clientWidth/1320,stage.clientHeight/760);deck.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function every(f,ms){const id=setInterval(f,ms);timers.push(id);return id}
+function clearT(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
+const NS='http://www.w3.org/2000/svg';
+function S(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e}
+function T(txt,at,par){const e=S('text',at,par);e.textContent=txt;return e}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function countUp(el,to,dur,dec){const t0=performance.now();function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=dec?(to*e).toFixed(dec):fmt(to*e);if(p<1)timers.push(requestAnimationFrame(f))}requestAnimationFrame(f)}
+function grow(sel,root){root.querySelectorAll(sel).forEach(e=>e.classList.add('grown'))}
+
+/* ---------- animations ---------- */
+const A={};
+A.dock=s=>{const d=s.querySelector('#dock');d.innerHTML='';d.classList.remove('alarm');
+ for(let i=0;i<12;i++)d.insertAdjacentHTML('beforeend','<div class="slot"><svg><use href="#bike"/></svg></div>');
+ const sl=[...d.children];s.querySelector('#emptyb').classList.remove('on');s.querySelector('#truck').classList.remove('in');s.querySelector('#dockq').classList.remove('on');
+ let i=0;later(()=>{const id=every(()=>{if(i<12){sl[11-i].classList.add('gone');i++}else{clearInterval(id);d.classList.add('alarm');s.querySelector('#emptyb').classList.add('on');later(()=>s.querySelector('#truck').classList.add('in'),700);later(()=>s.querySelector('#dockq').classList.add('on'),2300)}},260)},600)};
+
+A.netflow=s=>{const sv=s.querySelector('#nfsvg');sv.innerHTML='';const v=DATA.example_netflow;s.querySelector('#nfname').textContent=DATA.example_station;
+ const W=1136,H=360,L=50,R=10,Tp=10,B=34;const mx=Math.max(30,...v.map(Math.abs))+3;
+ const x=i=>L+i*(W-L-R)/(v.length-1),y=val=>Tp+(mx-val)*(H-Tp-B)/(2*mx);
+ S('rect',{x:L,y:y(15),width:W-L-R,height:y(-15)-y(15),fill:'var(--soft)'},sv);
+ [15,-15].forEach(t=>{S('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--red)','stroke-dasharray':'5 5','stroke-width':1.2},sv);T((t>0?'+':'')+t,{x:L-8,y:y(t)+4,'text-anchor':'end',class:'lbl'},sv)});
+ S('line',{x1:L,x2:W-R,y1:y(0),y2:y(0),class:'axis'},sv);T('0',{x:L-8,y:y(0)+4,'text-anchor':'end',class:'lbl'},sv);
+ ['Mon 13','Tue 14','Wed 15','Thu 16','Fri 17','Sat 18','Sun 19'].forEach((d,k)=>{T(d,{x:x(k*24+12),y:H-10,'text-anchor':'middle',class:'lbl'},sv);if(k)S('line',{x1:x(k*24),x2:x(k*24),y1:Tp,y2:H-B,class:'axis'},sv)});
+ T('filling ↑',{x:W-R-4,y:Tp+14,'text-anchor':'end',class:'lbl'},sv);T('emptying ↓',{x:W-R-4,y:H-B-6,'text-anchor':'end',class:'lbl'},sv);
+ const p=S('path',{d:v.map((val,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(val).toFixed(1)).join(''),fill:'none',stroke:'var(--blue)','stroke-width':2},sv);
+ const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 3.2s linear';later(()=>p.style.strokeDashoffset=0,200);
+ let c=0;const cEl=s.querySelector('#nfcount');cEl.textContent=0;
+ v.forEach((val,i)=>{if(Math.abs(val)>=15){later(()=>{const dot=S('circle',{cx:x(i),cy:y(val),r:0,fill:'var(--red)'},sv);dot.style.transition='r .3s';requestAnimationFrame(()=>dot.setAttribute('r',6));c++;cEl.textContent=c},200+3200*i/v.length)}})};
+
+A.pipeline=s=>{s.querySelectorAll('[data-count]').forEach((e,k)=>{e.textContent='0';later(()=>countUp(e,+e.dataset.count,1300),300+k*600)})};
+
+function bars(sv,series,colors,opt){sv.innerHTML='';const W=+sv.getAttribute('width'),H=+sv.getAttribute('height'),L=52,B=30,Tp=12,R=8;const n=series[0].length,mx=opt.max;
+ const y=v=>Tp+(1-v/mx)*(H-Tp-B),gw=(W-L-R)/n,bw=(gw-6)/series.length;
+ opt.ticks.forEach(t=>{S('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),class:'axis'},sv);T(t+(opt.unit||''),{x:L-8,y:y(t)+4,'text-anchor':'end',class:'lbl'},sv)});
+ for(let i=0;i<n;i++){series.forEach((sr,j)=>{const r=S('rect',{x:L+i*gw+3+j*bw,y:y(sr[i]),width:bw-1,height:y(0)-y(sr[i]),fill:colors[j],rx:2,class:'bar-g'},sv);r.style.transitionDelay=(i*0.04+j*0.15)+'s'});
+  if(opt.labels)T(opt.labels[i],{x:L+i*gw+gw/2,y:H-10,'text-anchor':'middle',class:'lbl'},sv)}
+ return {y,gw,L}}
+A.hourly=s=>{const sv=s.querySelector('#hrsvg');const o=bars(sv,[DATA.hourly_weekday,DATA.hourly_weekend],['var(--blue)','var(--grey)'],{max:32,ticks:[0,10,20,30],unit:'%',labels:[...Array(24).keys()].map(h=>String(h).padStart(2,'0'))});
+ later(()=>grow('.bar-g',sv),100);
+ later(()=>{[[8,'29.5% at 08:00'],[17,'~25% at 17:00']].forEach(([h,t])=>{const tx=T(t,{x:o.L+h*o.gw+o.gw/2,y:o.y(DATA.hourly_weekday[h])-10,'text-anchor':'middle','font-weight':700,fill:'var(--blue)','font-size':16},sv)})},1800)};
+
+A.cutoff=s=>{const t1=s.querySelector('#tl1'),t2=s.querySelector('#tl2');
+ const lab=['H−8','H−7','H−6','H−5','H−4','H−3','H−2','H−1','H'];
+ t1.innerHTML=lab.map(l=>`<div class="h">${l}</div>`).join('');const b=[...t1.children];
+ b.forEach((e,i)=>later(()=>{e.classList.add(i<=5?'known':i<8?'act':'pred');if(i==5)e.innerHTML='H−3<small>cut-off</small>';if(i==8)e.innerHTML='H<small>predict</small>'},300+i*230));
+ const l2=['t−2','t−1','t','t+1','t+2','t+3','t+4','t+5','t+6'];t2.innerHTML=l2.map(l=>`<div class="h">${l}</div>`).join('');const c=[...t2.children];
+ const lk=s.querySelector('#leak');lk.classList.remove('on');
+ later(()=>{lk.classList.add('on');later(()=>{c[2].classList.add('spark');c[2].innerHTML='t ⚡<small>extreme</small>'},500);
+  [0,1,2,3,4].forEach((i,k)=>later(()=>{c[i].classList.add('ok');if(i!=2)c[i].innerHTML=l2[i]+'<small>✓ unchanged</small>';else c[i].innerHTML='t ⚡<small>✓ unchanged</small>'},1100+k*250));
+  [5,6,7,8].forEach((i,k)=>later(()=>{c[i].classList.add('known');c[i].innerHTML=l2[i]+'<small>may change</small>'},2500+k*200))},2600)};
+
+A.split=s=>{const w=[...s.querySelectorAll('.wk')];w.forEach(e=>e.classList.remove('on'));const f=s.querySelector('#flag');f.classList.remove('on');s.querySelector('#lk1').textContent='🔒';s.querySelector('#lk2').textContent='🔒';
+ w.forEach((e,i)=>later(()=>e.classList.add('on'),200+i*180));later(()=>f.classList.add('on'),2000);later(()=>{s.querySelector('#lk1').textContent='🔓';s.querySelector('#lk2').textContent='🔓'},3200)};
+
+function initModels(){const lb=document.getElementById('lassobars');if(lb){lb.innerHTML=[70,20,90,10,55,15,80].map(h=>`<div class="lb" data-h="${h}" style="height:${h}px"></div>`).join('')}
+ const fo=document.getElementById('forest');if(fo){fo.innerHTML=Array.from({length:10},(_,i)=>`<svg class="tree" style="transition-delay:${1+i*.12}s;height:${30+(i%3)*12}px"><use href="#treei"/></svg>`).join('')}}
+A.models=s=>{const lb=[...s.querySelectorAll('.lb')];lb.forEach(e=>e.style.height=e.dataset.h+'px');later(()=>lb.forEach(e=>{if(+e.dataset.h<25)e.style.height='0px'}),300)};
+
+A.cm=s=>{const sl=s.querySelector('#kslider');const rf=DATA.sweep_rf,b2=DATA.sweep_b2;
+ const upd=i=>{const r=rf[i];s.querySelector('#kval').textContent=r.k;['TP','FP','FN','TN'].forEach(k=>s.querySelector('#c'+k).textContent=fmt(r[k.toLowerCase()]));
+  const P=r.tp/(r.tp+r.fp),R=r.tp/(r.tp+r.fn);s.querySelector('#gP').style.width=(P*100)+'%';s.querySelector('#gR').style.width=(R*100)+'%';s.querySelector('#tP').textContent=(P*100).toFixed(1)+'%';s.querySelector('#tR').textContent=(R*100).toFixed(1)+'%';
+  const q=b2[i];s.querySelector('#b2line').textContent=`Baseline 2 at ${q.k} alerts/hour: precision ${(q.tp/(q.tp+q.fp)*100).toFixed(1)}%, recall ${(q.tp/(q.tp+q.fn)*100).toFixed(1)}%`};
+ sl.oninput=()=>upd(+sl.value);sl.value=0;upd(0);let i=0;later(()=>{const id=every(()=>{i++;sl.value=i;upd(i);if(i>=5)clearInterval(id)},500)},800)};
+
+A.valbars=s=>{const sv=s.querySelector('#valsvg');sv.innerHTML='';const W=1136,L=200,R=120,rows=[['Lasso',0.351,0.470],['Random forest',0.444,0.484]],b2=0.494;
+ const x=v=>L+v/0.6*(W-L-R);
+ [0,.1,.2,.3,.4,.5,.6].forEach(t=>{S('line',{x1:x(t),x2:x(t),y1:10,y2:290,class:'axis'},sv);T(t.toFixed(1),{x:x(t),y:310,'text-anchor':'middle',class:'lbl'},sv)});
+ T('Validation PR-AUC (week 6)',{x:W-R,y:326,'text-anchor':'end',class:'lbl'},sv);
+ rows.forEach((r,k)=>{const yy=40+k*130;T(r[0],{x:L-14,y:yy+40,'text-anchor':'end','font-size':20,'font-weight':700,fill:'currentColor'},sv);
+  const a=S('rect',{x:L,y:yy,width:x(r[1])-L,height:36,fill:'var(--grey)',rx:4,class:'barh'},sv);const b=S('rect',{x:L,y:yy+44,width:x(r[2])-L,height:36,fill:'var(--blue)',rx:4,class:'barh'},sv);b.style.transitionDelay='1.4s';
+  const ta=T(r[1].toFixed(3),{x:x(r[1])+8,y:yy+24,class:'lbl','font-size':16},sv),tb=T(r[2].toFixed(3),{x:x(r[2])+8,y:yy+68,'font-size':17,'font-weight':700,fill:'var(--blue)'},sv);ta.classList.add('fadein');tb.classList.add('fadein');later(()=>ta.classList.add('on'),900);later(()=>tb.classList.add('on'),2300)});
+ S('line',{x1:x(b2),x2:x(b2),y1:14,y2:290,stroke:'var(--teal)','stroke-width':3,'stroke-dasharray':'6 4'},sv);T('Baseline 2 = 0.494',{x:x(b2)+6,y:22,fill:'var(--teal)','font-weight':700,'font-size':15},sv);
+ later(()=>grow('.barh',sv),150)};
+
+A.testbars=s=>{const sv=s.querySelector('#testsvg');sv.innerHTML='';const W=1136,L=330,R=60;
+ const rows=[['Random forest',0.521,0.402,0.594,'var(--orange)'],['Random forest + weather',0.517,0.397,0.591,'#f6a76a'],['Baseline 2: historical rate',0.508,0.407,0.578,'var(--teal)'],['Lasso + weather',0.485,0.348,0.567,'#7aa7f0'],['Lasso',0.483,0.348,0.565,'var(--blue)'],['Baseline 1: last week',0.175,0.107,0.233,'var(--grey)']];
+ const x=v=>L+v/0.7*(W-L-R);
+ [0,.1,.2,.3,.4,.5,.6,.7].forEach(t=>{S('line',{x1:x(t),x2:x(t),y1:0,y2:360,class:'axis'},sv);T(t.toFixed(1),{x:x(t),y:380,'text-anchor':'middle',class:'lbl'},sv)});
+ rows.forEach((r,k)=>{const yy=12+k*58;T(r[0],{x:L-14,y:yy+27,'text-anchor':'end','font-size':18,'font-weight':k==0?800:500,fill:'currentColor'},sv);
+  const b=S('rect',{x:L,y:yy+6,width:x(r[1])-L,height:30,fill:r[4],rx:4,class:'barh'},sv);b.style.transitionDelay=(k*0.15)+'s';
+  const g=S('g',{class:'fadein'},sv);S('line',{x1:x(r[2]),x2:x(r[3]),y1:yy+21,y2:yy+21,stroke:'var(--ink)','stroke-width':2},g);[r[2],r[3]].forEach(v=>S('line',{x1:x(v),x2:x(v),y1:yy+13,y2:yy+29,stroke:'var(--ink)','stroke-width':2},g));
+  T(r[1].toFixed(3),{x:x(r[3])+10,y:yy+27,'font-size':17,'font-weight':700,fill:'currentColor'},g);later(()=>g.classList.add('on'),1500+k*120)});
+ S('line',{x1:x(0.043),x2:x(0.043),y1:0,y2:360,stroke:'var(--red)','stroke-width':2.5,'stroke-dasharray':'6 4'},sv);T('chance 0.043',{x:x(0.043)+6,y:356,fill:'var(--red)','font-weight':700,'font-size':14},sv);
+ later(()=>grow('.barh',sv),150)};
+
+A.waffle=s=>{const w=s.querySelector('#waffle');w.innerHTML='<i></i>'.repeat(100);const sq=[...w.children];const wc=s.querySelector('#wcount');wc.textContent=0;
+ const sv=s.querySelector('#cisvg');sv.innerHTML='';const x=v=>40+(v+0.05)/0.1*520;
+ S('line',{x1:x(-0.05),x2:x(0.05),y1:150,y2:150,class:'axis'},sv);[-0.04,-0.02,0,0.02,0.04].forEach(t=>T((t>0?'+':'')+t.toFixed(2),{x:x(t),y:176,'text-anchor':'middle',class:'lbl'},sv));
+ S('line',{x1:x(0),x2:x(0),y1:40,y2:160,stroke:'var(--red)','stroke-width':2.5,'stroke-dasharray':'6 4'},sv);T('no difference',{x:x(0),y:32,'text-anchor':'middle',fill:'var(--red)','font-weight':700,'font-size':14},sv);
+ const ci=S('line',{x1:x(0.013),x2:x(0.013),y1:110,y2:110,stroke:'var(--blue)','stroke-width':10,'stroke-linecap':'round'},sv);ci.style.transition='all 1.2s cubic-bezier(.2,.8,.2,1)';
+ const pt=S('circle',{cx:x(0.0135),cy:110,r:0,fill:'var(--orange)',stroke:'#fff','stroke-width':3},sv);
+ T('PR-AUC difference, forest − Baseline 2',{x:300,y:210,'text-anchor':'middle',class:'lbl'},sv);
+ const lab=T('+0.013  (95%: −0.019 to +0.041)',{x:300,y:80,'text-anchor':'middle','font-weight':700,'font-size':18,fill:'currentColor',opacity:0},sv);lab.style.transition='opacity .5s';
+ later(()=>{ci.setAttribute('x1',x(-0.019));ci.setAttribute('x2',x(0.041));pt.setAttribute('r',11)},300);later(()=>lab.setAttribute('opacity',1),1400);
+ let i=0;later(()=>{const id=every(()=>{if(i<77){sq[i].classList.add('on');i++;wc.textContent=i}else clearInterval(id)},28)},600);
+ const rd=s.querySelector('#recalldiff');rd.classList.remove('on');later(()=>rd.classList.add('on'),3200)};
+
+A.groups=s=>{const sv=s.querySelector('#grpsvg');sv.innerHTML='';const pairs=[['Weather?',['no weather',0.521],['+ weather',0.517]],['Day type',['weekday',0.589],['weekend/holiday',0.072]],['Hour',['peak hours',0.593],['other hours',0.277]],['Test week',['week 8',0.567],['week 7',0.469]]];
+ const pw=1136/4,H=340,B=60,Tp=40,y=v=>Tp+(1-v/0.7)*(H-Tp-B);
+ pairs.forEach((p,k)=>{const x0=k*pw;T(p[0],{x:x0+pw/2,y:22,'text-anchor':'middle','font-size':19,'font-weight':800,fill:'currentColor'},sv);
+  [p[1],p[2]].forEach((q,j)=>{const bx=x0+pw/2-80+j*90;const r=S('rect',{x:bx,y:y(q[1]),width:70,height:y(0)-y(q[1]),rx:4,fill:j?'var(--grey)':'var(--orange)',class:'bar-g'},sv);r.style.transitionDelay=(k*.25+j*.12)+'s';
+   T(q[1].toFixed(3),{x:bx+35,y:y(q[1])-8,'text-anchor':'middle','font-weight':700,'font-size':16,fill:'currentColor'},sv);T(q[0],{x:bx+35,y:H-B+22,'text-anchor':'middle',class:'lbl'},sv)});
+  if(k)S('line',{x1:x0,x2:x0,y1:30,y2:H-30,class:'axis'},sv)});
+ T('Random forest PR-AUC, test weeks',{x:1130,y:H-6,'text-anchor':'end',class:'lbl'},sv);
+ later(()=>grow('.bar-g',sv),100)};
+
+A.grid=s=>{const g=s.querySelector('#gm');const G=DATA.grid;s.querySelector('#gmdate').textContent=DATA.grid_date;
+ let h='<div></div>'+[...Array(24).keys()].map(i=>`<div class="hh">${i}</div>`).join('');
+ G.forEach((r,ri)=>{h+=`<div class="nm">${r.name}</div>`+r.risk.map((_,c)=>`<div class="c" data-r="${ri}" data-c="${c}"></div>`).join('')});g.innerHTML=h;
+ const cells=[...g.querySelectorAll('.c')];const mx=Math.max(...G.flatMap(r=>r.risk));
+ const lg=s.querySelector('#gmlegend');const btn=[...s.querySelectorAll('.phase button')];
+ let tp=0,fn=0,fp=0;G.forEach(r=>r.y.forEach((y,c)=>{if(y&&r.alert[c])tp++;else if(y)fn++;else if(r.alert[c])fp++}));
+ function phase(p){btn.forEach(b=>b.classList.toggle('on',+b.dataset.ph===p));
+  cells.forEach(e=>{e.classList.remove('prob','caught','missed','fa');e.style.background=''});
+  cells.forEach(e=>{const r=G[e.dataset.r],c=+e.dataset.c,dl=c*45;
+   later(()=>{const a=Math.sqrt(r.risk[c]/mx);e.style.background=`rgba(10,91,216,${(0.06+a*0.9).toFixed(2)})`;
+    if(p>=2&&r.y[c])e.classList.add('prob');
+    if(p>=3){if(r.y[c]&&r.alert[c])e.classList.add('caught');else if(r.y[c])e.classList.add('missed');else if(r.alert[c])e.classList.add('fa')}},dl)});
+  lg.innerHTML=p==1?'<span class="lg"><i style="background:rgba(10,91,216,.15)"></i>low risk</span><span class="lg"><i style="background:rgba(10,91,216,.95)"></i>high risk</span>':
+   p==2?'<span class="lg"><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>real problem hour</span>':
+   `<span class="lg"><i style="background:var(--green)"></i>caught ${tp}</span><span class="lg"><i style="background:var(--red)"></i>missed ${fn}</span><span class="lg"><i style="background:var(--amber)"></i>false alarm ${fp}</span>`}
+ btn.forEach(b=>b.onclick=()=>{clearT();phase(+b.dataset.ph)});
+ phase(1);later(()=>phase(2),3000);later(()=>phase(3),6000)};
+
+A.misses=s=>{[['#ring1',0.58],['#ring2',0.16]].forEach(([id,v],k)=>{const c=s.querySelector(id),L=2*Math.PI*80;c.style.transition='none';c.style.strokeDasharray=L;c.style.strokeDashoffset=L;c.getBoundingClientRect();c.style.transition='';later(()=>c.style.strokeDashoffset=L*(1-v),300+k*500)})};
+
+/* ---------- runsheet ---------- */
+(function(){const rs=document.getElementById('runsheet');if(!rs)return;let t=0,h='<tr><th>#</th><th>Slide</th><th>Speaker</th><th>Target</th><th>Ends at</th></tr>';let n=0;const tot={A:0,J:0,M:0};
+ slides.forEach(s=>{if(s.classList.contains('learn-only'))return;n++;const sec=+s.dataset.time;t+=sec;tot[s.dataset.speaker]=(tot[s.dataset.speaker]||0)+sec;
+  h+=`<tr><td>${n}</td><td>${s.dataset.title}</td><td><span class="chip sp-${s.dataset.speaker}">${NAMES[s.dataset.speaker]}</span></td><td>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</td><td>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</td></tr>`});
+ const m=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+ h+=`<tr><th></th><th>Total ${m(t)}</th><th colspan="3">Anderson ${m(tot.A)} · Joanna ${m(tot.J)} · Marcuz ${m(tot.M)}</th></tr>`;rs.innerHTML=h})();
+
+/* ---------- navigation ---------- */
+let tStart=null,tOn=false;
+function show(i){i=Math.max(0,Math.min(slides.length-1,i));clearT();cur=i;
+ slides.forEach((s,j)=>s.classList.toggle('active',j===i));const s=slides[i];
+ const an=s.dataset.anim;if(A[an])A[an](s);if(s.querySelector('#lassobars'))A.models(s);
+ document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+ document.getElementById('cnt').textContent=`${i+1} / ${slides.length}`;
+ const sp=s.dataset.speaker;document.getElementById('spk').innerHTML=MODE==='learn'?`<span class="chip sp-${sp}">${NAMES[sp]}</span>`:'';
+ if(MODE==='learn'){const n=s.querySelector('.notes');document.getElementById('panelin').innerHTML=`<h3>${s.dataset.title||''}</h3><div class="mute" style="font-size:14px">Slide ${i+1} · ${NAMES[sp]} · target ${s.dataset.time}s</div>`+(n?n.innerHTML:'');tStart=performance.now()}
+ history.replaceState(null,'','#'+(i+1))}
+document.getElementById('panel').addEventListener('click',e=>{const t=e.target.closest('.script p, .nums li, dd');if(t&&document.body.classList.contains('practice'))t.classList.toggle('reveal')});
+function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}
+function toggleDark(){document.body.classList.toggle('dark')}
+function togglePractice(){if(MODE==='learn')document.body.classList.toggle('practice')}
+function toggleTimer(){if(MODE!=='learn')return;tOn=!tOn;tStart=performance.now();if(!tOn)document.getElementById('timerbox').textContent=''}
+setInterval(()=>{if(!tOn)return;const sec=Math.floor((performance.now()-tStart)/1000),tg=+slides[cur].dataset.time;const el=document.getElementById('timerbox');el.textContent=`⏱ ${sec}s / ${tg}s`;el.style.color=sec>tg?'var(--red)':'var(--green)'},250);
+document.getElementById('bD').onclick=toggleDark;document.getElementById('bF').onclick=toggleFS;
+if(MODE==='learn'){document.getElementById('bP').onclick=togglePractice;document.getElementById('bT').onclick=toggleTimer}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key;
+ if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();show(cur+1)}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();show(cur-1)}
+ else if(k==='Home')show(0);else if(k==='End')show(slides.length-1);
+ else if(k==='f'||k==='F')toggleFS();else if(k==='d'||k==='D')toggleDark();else if(k==='p'||k==='P')togglePractice();else if(k==='t'||k==='T')toggleTimer();else if(k==='r'||k==='R')show(cur)});
+stage.addEventListener('click',e=>{if(e.target.closest('button,input,details,a,.phase'))return;show(cur+(e.clientX>stage.clientWidth/3?1:-1))});
+initModels();fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
